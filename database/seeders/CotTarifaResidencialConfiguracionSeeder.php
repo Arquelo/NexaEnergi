@@ -1,0 +1,165 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Cotizaciones\TarifaResidencialConfiguracion;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class CotTarifaResidencialConfiguracionSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $data = [
+            [
+                'tarifa_id' => 1,
+                'kwh_mensuales' => 250,
+                'kwh_anual' => 3000,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'promedio_consumo_mensual' => 260,
+                'promedio_consumo_bimestral' => 520,
+                'temperatura_promedio_verano' => 25,
+                'subsidio_general' => true,
+                'subsidio_verano' => false,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => true,
+                'mostrar_consumo_temporada' => false,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => false,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 2,
+                'kwh_mensuales' => 300,
+                'kwh_anual' => 3600,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'promedio_consumo_mensual' => 300,
+                'promedio_consumo_bimestral' => 600,
+                'temperatura_promedio_verano' => 25,
+                'subsidio_general' => true,
+                'subsidio_verano' => false,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => true,
+                'mostrar_consumo_temporada' => false,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => true,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 3,
+                'kwh_mensuales' => 400,
+                'kwh_anual' => 4800,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'temperatura_promedio_verano' => 28,
+                'promedio_consumo_mensual' => 400,
+                'promedio_consumo_bimestral' => 800,
+                'subsidio_general' => true,
+                'subsidio_verano' => false,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => true,
+                'mostrar_consumo_temporada' => false,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => true,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 4,
+                'kwh_mensuales' => 850,
+                'kwh_anual' => 10200,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'temperatura_promedio_verano' => 30,
+                'subsidio_general' => false,
+                'subsidio_verano' => true,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => false,
+                'mostrar_consumo_temporada' => true,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => true,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 5,
+                'kwh_mensuales' => 1000,
+                'kwh_anual' => 0,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'temperatura_promedio_verano' => 31,
+                'subsidio_general' => false,
+                'subsidio_verano' => true,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => false,
+                'mostrar_consumo_temporada' => true,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => true,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 6,
+                'kwh_mensuales' => 2000,
+                'kwh_anual' => 24000,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'temperatura_promedio_verano' => 32,
+                'subsidio_general' => false,
+                'subsidio_verano' => true,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => false,
+                'mostrar_consumo_temporada' => true,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => true,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 7,
+                'kwh_mensuales' => 2500,
+                'kwh_anual' => 30600,
+                'mostrar_descripcion_tarifa_domestica' => true,
+                'mostrar_descripcion_tarifa_dac' => false,
+                'temperatura_promedio_verano' => 33,
+                'subsidio_general' => false,
+                'subsidio_verano' => true,
+                'mostrar_detalles_generales' => true,
+                'mostrar_consumo_fijo_anual' => false,
+                'mostrar_consumo_temporada' => true,
+                'mostrar_detalles_fuera_verano' => true,
+                'mostrar_detalles_verano' => true,
+                'mostrar_precios' => false,
+                'mostrar_requisitos_salida_dac' => false,
+            ],
+            [
+                'tarifa_id' => 8,
+                'kwh_mensuales' => 0,
+                'kwh_anual' => 0,
+                'mostrar_descripcion_tarifa_domestica' => false,
+                'mostrar_descripcion_tarifa_dac' => true,
+                'temperatura_promedio_verano' => false,
+                'subsidio_general' => false,
+                'subsidio_verano' => false,
+                'mostrar_detalles_generales' => false,
+                'mostrar_consumo_fijo_anual' => false,
+                'mostrar_consumo_temporada' => false,
+                'mostrar_detalles_fuera_verano' => false,
+                'mostrar_detalles_verano' => false,
+                'mostrar_precios' => true,
+                'mostrar_requisitos_salida_dac' => true,
+            ]
+        ];
+
+        foreach ($data as $item) {
+            TarifaResidencialConfiguracion::create($item);
+        }
+    }
+}

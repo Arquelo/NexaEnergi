@@ -1,0 +1,80 @@
+/**
+ * NexaEnergi — Design tokens
+ * Fuente de verdad de la identidad visual. Preferir estas variables
+ * frente a colores hardcodeados en vistas o componentes.
+ */
+:root {
+    /* Identidad corporativa */
+    --ne-primary: #0B1F3B;
+    --ne-secondary: #0A84FF;
+    --ne-accent: #00D4FF;
+    --ne-energy: #7ED957;
+
+    /* Superficies oscuras */
+    --ne-dark: #111827;
+    --ne-dark-deep: #061321;
+    --ne-dark-surface: #14263D;
+
+    /* Superficies claras */
+    --ne-light: #F0F7FC;
+    --ne-white: #FFFFFF;
+    --ne-surface: #F8FAFC;
+
+    /* Textos */
+    --ne-text-primary: #0B1F3B;
+    --ne-text-secondary: #64748B;
+    --ne-text-light: #E2E8F0;
+    --ne-text-muted: #94A3B8;
+
+    /* Estados */
+    --ne-success: #7ED957;
+    --ne-warning: #F59E0B;
+    --ne-danger: #EF4444;
+    --ne-info: #0A84FF;
+
+    /* Bordes */
+    --ne-border: #DCE5EF;
+    --ne-border-dark: #243B53;
+
+    /* Degradados */
+    --ne-gradient-primary: linear-gradient(135deg, #0A84FF 0%, #00D4FF 100%);
+    --ne-gradient-dark: linear-gradient(135deg, #061321 0%, #0B1F3B 100%);
+    --ne-gradient-corporate: linear-gradient(135deg, #0B1F3B 0%, #0A84FF 100%);
+    --ne-gradient-energy: linear-gradient(135deg, #00D4FF 0%, #7ED957 100%);
+
+    /* Sombras */
+    --ne-shadow-sm: 0 2px 8px rgba(11, 31, 59, 0.06);
+    --ne-shadow-md: 0 8px 24px rgba(11, 31, 59, 0.10);
+    --ne-shadow-glow: 0 0 20px rgba(0, 212, 255, 0.18);
+
+    /* Bordes redondeados */
+    --ne-radius-sm: 6px;
+    --ne-radius-md: 10px;
+    --ne-radius-lg: 16px;
+    --ne-radius-xl: 24px;
+
+    /* Transiciones */
+    --ne-transition: all 0.25s ease;
+
+    /* Tipografía */
+    --ne-font-body: "Inter", "Aileron", system-ui, sans-serif;
+    --ne-font-display: "Space Grotesk", "Semi", system-ui, sans-serif;
+
+    /* Branding paths (referencia; las vistas usan asset()) */
+    --ne-brand-base: /assets/branding;
+
+    /* Aliases de compatibilidad con CSS legacy AllElectric */
+    --darkBlue: var(--ne-primary);
+    --white: var(--ne-white);
+    --red: var(--ne-danger);
+}
+
+/* Base tipográfica NexaEnergi (no reemplaza tipografías PDF) */
+body {
+    font-family: var(--ne-font-body);
+    color: var(--ne-text-primary);
+}
+
+h1, h2, .titulo, .mainSection__header {
+    font-family: var(--ne-font-display);
+}

@@ -1,0 +1,548 @@
+/**
+ * NexaEnergi — Shell de aplicación (navbar, main, secciones, overrides globales)
+ * Aplica a todas las pantallas que usan templates.navbar / seccion_principal.
+ */
+
+/* ——— App shell ——— */
+.ne-app {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(10, 132, 255, 0.06), transparent 42%),
+        radial-gradient(circle at 100% 0%, rgba(0, 212, 255, 0.05), transparent 38%),
+        var(--ne-light);
+}
+
+.ne-app__main {
+    padding: 1.5rem 1rem 2.5rem;
+    min-height: calc(100vh - 76px);
+}
+
+@media (min-width: 992px) {
+    .ne-app__main {
+        padding: 1.75rem 1.5rem 2.75rem 2rem;
+    }
+}
+
+.ne-app__footer {
+    text-align: center;
+    padding: 0.85rem 1rem 1.25rem;
+    font-size: 0.8rem;
+    color: var(--ne-text-muted);
+}
+
+.ne-app__footer strong {
+    color: var(--ne-secondary);
+    font-weight: 600;
+}
+
+/* ——— Navbar ——— */
+.ne-navbar {
+    background: var(--ne-gradient-dark) !important;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(6, 19, 33, 0.28);
+    padding: 0.45rem 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+}
+
+.ne-navbar .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0.15rem 0.35rem;
+    text-decoration: none;
+}
+
+.ne-navbar__logo-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ne-radius-md);
+    background: var(--ne-dark-deep);
+    border: 1px solid rgba(0, 212, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.ne-navbar__logo-wrap img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.ne-navbar__brand-text {
+    display: none;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.ne-navbar__brand-text strong {
+    font-family: var(--ne-font-display);
+    font-size: 1.05rem;
+    color: var(--ne-white);
+    font-weight: 700;
+}
+
+.ne-navbar__brand-text span {
+    font-size: 0.7rem;
+    color: var(--ne-accent);
+    letter-spacing: 0.02em;
+}
+
+@media (min-width: 768px) {
+    .ne-navbar__brand-text {
+        display: flex;
+    }
+}
+
+.ne-navbar .navbar-toggler {
+    border: 1px solid rgba(226, 232, 240, 0.35);
+    padding: 0.4rem 0.55rem;
+}
+
+.ne-navbar .navbar-toggler-icon {
+    filter: invert(1) brightness(1.4);
+}
+
+.ne-navbar .nav-link,
+.ne-navbar .navbar__option {
+    font-family: var(--ne-font-body) !important;
+    font-size: 0.92rem !important;
+    font-weight: 500;
+    color: var(--ne-text-light) !important;
+    border-radius: var(--ne-radius-sm);
+    border-bottom: none !important;
+    padding: 0.45rem 0.8rem !important;
+    margin: 0.1rem 0.15rem;
+    transition: var(--ne-transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ne-navbar .nav-link:hover,
+.ne-navbar .navbar__option:hover,
+.ne-navbar .nav-link:focus-visible {
+    color: var(--ne-white) !important;
+    background: rgba(10, 132, 255, 0.18);
+}
+
+.ne-navbar .nav-link.active,
+.ne-navbar .navbar__option.active {
+    color: var(--ne-white) !important;
+    background: rgba(10, 132, 255, 0.28);
+    box-shadow: inset 3px 0 0 var(--ne-accent);
+}
+
+.ne-navbar .dropdown-menu {
+    background: var(--ne-dark-surface);
+    border: 1px solid var(--ne-border-dark);
+    border-radius: var(--ne-radius-md);
+    box-shadow: var(--ne-shadow-md);
+    padding: 0.4rem;
+    margin-top: 0.35rem !important;
+}
+
+.ne-navbar .dropdown-item {
+    color: var(--ne-text-light);
+    border-radius: var(--ne-radius-sm);
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--ne-transition);
+}
+
+.ne-navbar .dropdown-item:hover,
+.ne-navbar .dropdown-item:focus {
+    background: rgba(10, 132, 255, 0.22);
+    color: var(--ne-white);
+}
+
+.ne-navbar button.dropdown-item {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    text-align: left;
+}
+
+.ne-navbar .dropdown-divider {
+    border-color: var(--ne-border-dark);
+}
+
+.ne-navbar__user {
+    color: var(--ne-text-light) !important;
+}
+
+.ne-navbar__user-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+}
+
+.ne-navbar__user-meta small {
+    color: var(--ne-text-muted);
+    font-size: 0.72rem;
+}
+
+/* ——— Decorador lateral ——— */
+.decoratorParent {
+    pointer-events: none;
+    z-index: 1 !important;
+    width: 72px !important;
+}
+
+.decorator {
+    background-color: rgba(0, 212, 255, 0.25) !important;
+    margin-left: 1.75rem !important;
+}
+
+.decorator__element__disabled {
+    background-color: rgba(148, 163, 184, 0.55) !important;
+    width: 0.7rem !important;
+    height: 0.7rem !important;
+}
+
+.decorator__element__enabled {
+    background: var(--ne-gradient-primary) !important;
+    box-shadow: var(--ne-shadow-glow);
+    width: 1.35rem !important;
+    height: 1.35rem !important;
+}
+
+/* ——— Sección principal (crear cotización y similares) ——— */
+.ne-section {
+    min-height: calc(100vh - 9rem);
+    align-items: stretch;
+}
+
+.ne-section__intro {
+    display: flex;
+    align-items: center;
+    padding: 1rem 0.5rem 1.5rem;
+}
+
+@media (min-width: 992px) {
+    .ne-section__intro {
+        padding: 1.5rem 1rem 1.5rem 5.5rem;
+    }
+}
+
+.ne-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ne-secondary);
+    margin-bottom: 0.75rem;
+}
+
+.ne-section__title,
+.mainSection__header {
+    font-family: var(--ne-font-display) !important;
+    font-size: clamp(2rem, 4vw, 3.25rem) !important;
+    font-weight: 700 !important;
+    color: var(--ne-text-primary) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 0.65rem !important;
+    text-align: center;
+}
+
+@media (min-width: 992px) {
+    .ne-section__title,
+    .mainSection__header {
+        text-align: left;
+    }
+}
+
+.ne-section__subtitle,
+.paragraph {
+    font-family: var(--ne-font-body) !important;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem) !important;
+    color: var(--ne-text-secondary) !important;
+    line-height: 1.5;
+    margin: 0 !important;
+}
+
+.mainSection__gradient {
+    height: 0.35rem !important;
+    width: 55% !important;
+    max-width: 220px;
+    margin-top: 1rem;
+    border-radius: 999px;
+    background: var(--ne-gradient-energy) !important;
+}
+
+@media (min-width: 992px) {
+    .mainSection__gradient {
+        width: 40% !important;
+    }
+
+    .mainSection__left {
+        margin-left: 0 !important;
+        height: auto !important;
+    }
+}
+
+.ne-section__panel {
+    width: 100%;
+    padding: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .ne-section__panel {
+        padding: 0.75rem;
+        max-height: calc(100vh - 7.5rem);
+        overflow: auto;
+    }
+}
+
+/* ——— Cards / contenedores de catálogo ——— */
+.ne-app .card,
+.ne-app .container.card {
+    background: var(--ne-white);
+    border: 1px solid var(--ne-border) !important;
+    border-radius: var(--ne-radius-lg) !important;
+    box-shadow: var(--ne-shadow-sm) !important;
+}
+
+.ne-app .card.shadow-lg,
+.ne-app .container.card.shadow-lg {
+    box-shadow: var(--ne-shadow-md) !important;
+}
+
+.ne-app .card h4,
+.ne-app .card h3,
+.ne-app .card h2 {
+    font-family: var(--ne-font-display);
+    color: var(--ne-text-primary);
+    font-weight: 650;
+}
+
+/* ——— Labels y formularios ——— */
+.ne-app .label,
+.label {
+    font-family: var(--ne-font-body) !important;
+    font-size: 0.9rem !important;
+    font-weight: 600;
+    color: var(--ne-text-primary) !important;
+}
+
+.ne-app .form-control,
+.ne-app .form-select,
+.border-input {
+    border: 1.5px solid var(--ne-border) !important;
+    border-radius: var(--ne-radius-md) !important;
+    color: var(--ne-text-primary);
+    background: var(--ne-white);
+    transition: var(--ne-transition);
+    min-height: 2.55rem;
+}
+
+.ne-app .form-control:hover,
+.ne-app .form-select:hover,
+.border-input:hover {
+    border-color: #b8c9da !important;
+}
+
+.ne-app .form-control:focus,
+.ne-app .form-select:focus,
+.border-input:focus {
+    border-color: var(--ne-secondary) !important;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16) !important;
+}
+
+.ne-app textarea.form-control {
+    min-height: 5rem;
+}
+
+/* ——— Botones legacy .button / Bootstrap ——— */
+.ne-app .button,
+.button {
+    font-family: var(--ne-font-body) !important;
+    font-weight: 600;
+    border: none !important;
+    background: var(--ne-gradient-primary) !important;
+    color: var(--ne-white) !important;
+    border-radius: var(--ne-radius-md) !important;
+    padding: 0.65rem 2rem !important;
+    box-shadow: var(--ne-shadow-sm);
+    transition: var(--ne-transition);
+}
+
+.ne-app .button:hover,
+.button:hover {
+    background: var(--ne-gradient-corporate) !important;
+    color: var(--ne-white) !important;
+    box-shadow: var(--ne-shadow-glow);
+    transform: translateY(-1px);
+}
+
+.ne-app .buttonClose,
+.buttonClose {
+    background: var(--ne-danger) !important;
+    border: none !important;
+    color: var(--ne-white) !important;
+    border-radius: var(--ne-radius-md) !important;
+}
+
+.ne-app .btn-primary {
+    background: var(--ne-gradient-primary) !important;
+    border: none !important;
+    color: var(--ne-white) !important;
+    font-weight: 600;
+    border-radius: var(--ne-radius-md);
+    box-shadow: var(--ne-shadow-sm);
+}
+
+.ne-app .btn-primary:hover,
+.ne-app .btn-primary:focus {
+    background: var(--ne-gradient-corporate) !important;
+    color: var(--ne-white) !important;
+}
+
+.ne-app .btn-secondary {
+    background: var(--ne-dark-surface) !important;
+    border: 1px solid var(--ne-border-dark) !important;
+    color: var(--ne-text-light) !important;
+    border-radius: var(--ne-radius-md);
+}
+
+.ne-app .btn-outline-primary {
+    color: var(--ne-secondary) !important;
+    border-color: var(--ne-secondary) !important;
+    border-radius: var(--ne-radius-md);
+}
+
+.ne-app .btn-outline-primary:hover {
+    background: rgba(10, 132, 255, 0.1) !important;
+    color: var(--ne-primary) !important;
+}
+
+.ne-app .btn-danger {
+    background: var(--ne-danger) !important;
+    border-color: var(--ne-danger) !important;
+    border-radius: var(--ne-radius-md);
+}
+
+/* ——— Tablas generales (además de table-allelectric) ——— */
+.ne-app .table thead th {
+    background-color: var(--ne-primary);
+    color: var(--ne-white);
+    font-family: var(--ne-font-body);
+    font-weight: 600;
+    vertical-align: middle;
+    border-color: var(--ne-primary);
+}
+
+.ne-app .table-bordered {
+    border-color: var(--ne-border);
+}
+
+.ne-app .table > :not(caption) > * > * {
+    border-color: var(--ne-border);
+}
+
+/* ——— Select2 ——— */
+.ne-app .select2-container--bootstrap-5 .select2-selection {
+    border: 1.5px solid var(--ne-border) !important;
+    border-radius: var(--ne-radius-md) !important;
+    min-height: 2.55rem;
+}
+
+.ne-app .select2-container--bootstrap-5.select2-container--focus .select2-selection,
+.ne-app .select2-container--bootstrap-5.select2-container--open .select2-selection {
+    border-color: var(--ne-secondary) !important;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16) !important;
+}
+
+/* ——— Progress / precisión ——— */
+.ne-progress {
+    width: 100%;
+    height: 8px;
+    background: #d8e2ec;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.ne-progress__bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--ne-gradient-energy);
+    transition: width 0.3s ease;
+}
+
+/* ——— Links ——— */
+.ne-app a:not(.nav-link):not(.dropdown-item):not(.btn):not(.button):not(.navbar-brand) {
+    color: var(--ne-secondary);
+}
+
+.ne-app a:not(.nav-link):not(.dropdown-item):not(.btn):not(.button):not(.navbar-brand):hover {
+    color: var(--ne-primary);
+}
+
+/* ——— Scrollbar ——— */
+.ne-app ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.ne-app ::-webkit-scrollbar-track {
+    background: rgba(11, 31, 59, 0.06);
+    border-radius: 999px;
+}
+
+.ne-app ::-webkit-scrollbar-thumb {
+    background: rgba(11, 31, 59, 0.35);
+    border-radius: 999px;
+}
+
+.ne-app ::-webkit-scrollbar-thumb:hover {
+    background: var(--ne-secondary);
+}
+
+/* ——— Modal (clases auxiliares; el markup también se actualiza) ——— */
+.ne-modal .modal-content {
+    background: var(--ne-surface) !important;
+    border: 1px solid var(--ne-border);
+    border-radius: var(--ne-radius-lg);
+    overflow: hidden;
+}
+
+.ne-modal .modal-header {
+    background: var(--ne-gradient-dark) !important;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+    padding: 0.75rem 1rem !important;
+}
+
+.ne-modal .modal-title,
+.ne-modal .modal-title span {
+    color: var(--ne-text-light) !important;
+    font-family: var(--ne-font-display);
+    font-size: 1.05rem !important;
+    font-weight: 600;
+}
+
+.ne-modal .ne-modal__close {
+    background: transparent;
+    border: 0;
+    border-radius: var(--ne-radius-sm);
+    color: var(--ne-text-light);
+    font-size: 1.25rem;
+    padding: 0.2rem 0.65rem;
+    transition: var(--ne-transition);
+}
+
+.ne-modal .ne-modal__close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ne-accent);
+}

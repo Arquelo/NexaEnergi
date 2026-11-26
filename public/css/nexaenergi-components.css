@@ -1,0 +1,183 @@
+/**
+ * NexaEnergi — Componentes base y aliases de marca
+ * Conserva clases legacy (*-allelectric) para no romper vistas existentes.
+ */
+
+/* ——— Botones ——— */
+.btn-nexaenergi,
+.btn-allelectric {
+    border: none;
+    border-radius: var(--ne-radius-md);
+    background: var(--ne-gradient-primary);
+    color: var(--ne-white);
+    font-family: var(--ne-font-body);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    padding: 0.7rem 1.25rem;
+    box-shadow: var(--ne-shadow-sm);
+    transition: var(--ne-transition);
+}
+
+.btn-nexaenergi:hover,
+.btn-allelectric:hover,
+.btn-nexaenergi:focus-visible,
+.btn-allelectric:focus-visible {
+    background: var(--ne-gradient-corporate);
+    color: var(--ne-white);
+    box-shadow: var(--ne-shadow-glow);
+    border-color: transparent;
+    transform: translateY(-1px);
+}
+
+.btn-nexaenergi:disabled,
+.btn-allelectric:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-nexaenergi-outline {
+    background: transparent;
+    color: var(--ne-secondary);
+    border: 1.5px solid var(--ne-secondary);
+    border-radius: var(--ne-radius-md);
+    font-weight: 600;
+    transition: var(--ne-transition);
+}
+
+.btn-nexaenergi-outline:hover {
+    background: rgba(10, 132, 255, 0.08);
+    color: var(--ne-primary);
+}
+
+.btn-nexaenergi-danger {
+    background: var(--ne-danger);
+    color: var(--ne-white);
+    border: none;
+    border-radius: var(--ne-radius-md);
+}
+
+/* ——— Tablas ——— */
+.table-nexaenergi,
+.table-allelectric {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    overflow: hidden;
+    border-radius: var(--ne-radius-md);
+}
+
+.table-nexaenergi thead th,
+.table-allelectric thead th {
+    background-color: var(--ne-primary) !important;
+    color: var(--ne-white) !important;
+    text-align: center;
+    vertical-align: middle;
+    font-family: var(--ne-font-body);
+    font-weight: 600;
+    border-color: var(--ne-primary) !important;
+}
+
+.table-nexaenergi tbody tr:hover,
+.table-allelectric tbody tr:hover {
+    background-color: rgba(10, 132, 255, 0.08) !important;
+}
+
+.table-nexaenergi tbody tr:nth-child(even),
+.table-allelectric tbody tr:nth-child(even) {
+    background-color: var(--ne-light);
+}
+
+.table-nexaenergi tbody tr:nth-child(odd),
+.table-allelectric tbody tr:nth-child(odd) {
+    background-color: var(--ne-white);
+}
+
+.table-nexaenergi td,
+.table-nexaenergi th,
+.table-allelectric td,
+.table-allelectric th {
+    vertical-align: middle !important;
+    border-color: var(--ne-border) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    color: var(--ne-primary) !important;
+    border-radius: var(--ne-radius-sm) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: var(--ne-gradient-primary) !important;
+    border: none !important;
+    color: var(--ne-white) !important;
+}
+
+/* ——— Inputs ——— */
+.form-control:focus,
+.form-select:focus,
+.ne-input:focus {
+    border-color: var(--ne-secondary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(10, 132, 255, 0.2) !important;
+}
+
+/* ——— Cards ——— */
+.ne-card {
+    background: var(--ne-white);
+    border: 1px solid var(--ne-border);
+    border-radius: var(--ne-radius-lg);
+    box-shadow: var(--ne-shadow-sm);
+}
+
+/* ——— Badges ——— */
+.badge-ne-energy {
+    background: var(--ne-energy);
+    color: var(--ne-primary);
+}
+
+.badge-ne-info {
+    background: var(--ne-info);
+    color: var(--ne-white);
+}
+
+/* ——— Alertas ——— */
+.alert {
+    border-radius: var(--ne-radius-md);
+    border: 1px solid transparent;
+}
+
+.alert-success {
+    background: rgba(126, 217, 87, 0.12);
+    border-color: rgba(126, 217, 87, 0.35);
+    color: #2f6b1f;
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.25);
+    color: #b91c1c;
+}
+
+.alert-warning {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #92400e;
+}
+
+.alert-info {
+    background: rgba(10, 132, 255, 0.1);
+    border-color: rgba(10, 132, 255, 0.25);
+    color: var(--ne-primary);
+}
+
+/* ——— DataTables filtros / length ——— */
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+    border: 1.5px solid var(--ne-border) !important;
+    border-radius: var(--ne-radius-sm) !important;
+    padding: 0.25rem 0.5rem;
+}
+
+.dataTables_wrapper .dataTables_info {
+    color: var(--ne-text-secondary);
+    font-size: 0.85rem;
+}

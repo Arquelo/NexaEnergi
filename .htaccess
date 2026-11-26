@@ -1,0 +1,45 @@
+<IfModule mod_rewrite.c>
+    Options -Indexes
+    RewriteEngine On
+
+    # ============================================
+    #  PROTEGER ARCHIVOS SENSIBLES
+    # ============================================
+
+    # Bloquear acceso al .env y archivos de entorno
+    <FilesMatch "^\.env">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+
+    # Bloquear acceso a archivos de configuración
+    <FilesMatch "(composer\.json|composer\.lock|package\.json|package-lock\.json|yarn\.lock|phpunit\.xml|artisan)">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+
+    # Bloquear acceso a repositorios git
+    RedirectMatch 404 /\.git
+
+    # ============================================
+    #  PROTEGER CARPETAS COMPLETAS
+    # ============================================
+
+    # Bloquear /storage completamente
+    RewriteRule ^storage/ - [F,L]
+
+    # Bloquear /vendor completamente
+    RewriteRule ^vendor/ - [F,L]
+
+    # Bloquear /app, /bootstrap, /config, /routes, /tests, etc.
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|tests)/ - [F,L]
+
+    # ============================================
+    #  REGLAS DE LARAVEL
+    # ============================================
+
+    # Redirigir todo a index.php (manejo del framework)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
