@@ -16,10 +16,10 @@ class SysUsuariosSeeder extends Seeder
     {
         DB::table('sys_usuarios')->insert([
             [
-                'nombre' => 'SYSDBA',
-                'email' => 'SYSDBA',
+                'nombre' => 'NexaEnergy',
+                'email' => 'nexae@gmail.com',
                 'email_verified_at' => now(),
-                'password' => Hash::make('masterkey'),
+                'password' => Hash::make('NexaEnergy2026'),
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
