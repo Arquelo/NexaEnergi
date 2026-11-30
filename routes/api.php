@@ -24,34 +24,29 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 
-Route::prefix('v1/agent')
-    ->middleware('auth:sanctum')
-    ->group(function () {
+Route::get('/health', function () {
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'service' => 'NexaEnergi',
+            'status' => 'online',
+            'version' => '1.0.0',
+        ],
+    ]);
+});
 
-        Route::get('/health', function () {
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'service' => 'NexaEnergi',
-                    'status' => 'online',
-                    'version' => '1.0.0',
-                ],
-            ]);
-        });
+Route::apiResource('clientes', ClienteController::class);
+Route::apiResource('productos', ProductoController::class);
+Route::apiResource('tarifas', TarifaController::class)->only(['index', 'show', 'update']);
+Route::apiResource('servicios', ServiciosController::class)->only(['index', 'show']);
 
-        Route::apiResource('clientes', ClienteController::class);
-        Route::apiResource('productos', ProductoController::class);
-        Route::apiResource('tarifas', TarifaController::class)->only(['index', 'show', 'update']);
-        Route::apiResource('servicios', ServiciosController::class)->only(['index', 'show']);
-
-        Route::get('cotizaciones', [CotizacionController::class, 'index']);
-        Route::post('cotizaciones', [CotizacionController::class, 'store']);
-        Route::get('cotizaciones/{cotizacion}', [CotizacionController::class, 'show']);
-        Route::put('cotizaciones/{cotizacion}', [CotizacionController::class, 'update']);
-        Route::patch('cotizaciones/{cotizacion}', [CotizacionController::class, 'update']);
-        Route::post('cotizaciones/{cotizacion}/panel', [CotizacionController::class, 'registrarPanel']);
-        Route::post('cotizaciones/{cotizacion}/inversor', [CotizacionController::class, 'registrarInversor']);
-        Route::post('cotizaciones/{cotizacion}/finalizar', [CotizacionController::class, 'finalizar']);
-        Route::post('cotizaciones/{cotizacion}/pdf', [CotizacionController::class, 'generarPdf']);
-        Route::post('cotizaciones/{cotizacion}/enviar-correo', [CotizacionController::class, 'enviarCorreo']);
-    });
+Route::get('cotizaciones', [CotizacionController::class, 'index']);
+Route::post('cotizaciones', [CotizacionController::class, 'store']);
+Route::get('cotizaciones/{cotizacion}', [CotizacionController::class, 'show']);
+Route::put('cotizaciones/{cotizacion}', [CotizacionController::class, 'update']);
+Route::patch('cotizaciones/{cotizacion}', [CotizacionController::class, 'update']);
+Route::post('cotizaciones/{cotizacion}/panel', [CotizacionController::class, 'registrarPanel']);
+Route::post('cotizaciones/{cotizacion}/inversor', [CotizacionController::class, 'registrarInversor']);
+Route::post('cotizaciones/{cotizacion}/finalizar', [CotizacionController::class, 'finalizar']);
+Route::post('cotizaciones/{cotizacion}/pdf', [CotizacionController::class, 'generarPdf']);
+Route::post('cotizaciones/{cotizacion}/enviar-correo', [CotizacionController::class, 'enviarCorreo']);
