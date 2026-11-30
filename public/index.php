@@ -3,6 +3,24 @@
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 
+/*
+ * PHP en el puerto 8000 no copia el encabezado Authorization a $_SERVER.
+ * Sanctum lo necesita para aceptar el token del agente.
+ */
+if (empty($_SERVER['HTTP_AUTHORIZATION'])) {
+    if (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        $_SERVER['HTTP_AUTHORIZATION'] = $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    } elseif (function_exists('apache_request_headers')) {
+        $requestHeaders = apache_request_headers();
+        foreach ($requestHeaders as $headerName => $headerValue) {
+            if (strcasecmp($headerName, 'Authorization') === 0) {
+                $_SERVER['HTTP_AUTHORIZATION'] = $headerValue;
+                break;
+            }
+        }
+    }
+}
+
 define('LARAVEL_START', microtime(true));
 
 /*
