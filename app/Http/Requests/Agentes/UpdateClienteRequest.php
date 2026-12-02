@@ -12,16 +12,29 @@ class UpdateClienteRequest extends AgentFormRequest
      */
     public function rules(): array
     {
-        /** @var Cliente $cliente */
+        /** @var Cliente|null $cliente */
         $cliente = $this->route('cliente');
+        $hasRouteModel = $cliente instanceof Cliente;
+
+        $telefonoRules = ['sometimes', 'required', 'string'];
+        if ($hasRouteModel) {
+            $telefonoRules[] = Rule::unique(Cliente::class, 'telefono')->ignore($cliente->id);
+        } elseif ($this->filled('id')) {
+            $telefonoRules[] = Rule::unique(Cliente::class, 'telefono')->ignore($this->input('id'));
+        }
 
         return [
-            'nombre' => ['required', 'string'],
-            'telefono' => ['required', 'string', Rule::unique(Cliente::class, 'telefono')->ignore($cliente->id)],
-            'correo' => ['nullable', 'string'],
-            'servicio_cfe' => ['nullable', 'string'],
-            'descuento' => ['required', 'numeric', 'in:0,1'],
-            'fecha_expiracion' => ['required', 'date'],
+            'buscar_nombre' => [$hasRouteModel ? 'sometimes' : 'required_without_all:buscar_correo,buscar_telefono,buscar_servicio_cfe,id', 'nullable', 'string'],
+            'buscar_correo' => ['sometimes', 'nullable', 'string'],
+            'buscar_telefono' => ['sometimes', 'nullable', 'string'],
+            'buscar_servicio_cfe' => ['sometimes', 'nullable', 'string'],
+            'id' => [$hasRouteModel ? 'sometimes' : 'required_without_all:buscar_nombre,buscar_correo,buscar_telefono,buscar_servicio_cfe', 'nullable', 'integer'],
+            'nombre' => ['sometimes', 'required', 'string'],
+            'telefono' => $telefonoRules,
+            'correo' => ['sometimes', 'nullable', 'string'],
+            'servicio_cfe' => ['sometimes', 'nullable', 'string'],
+            'descuento' => ['sometimes', 'required', 'numeric', 'in:0,1'],
+            'fecha_expiracion' => ['sometimes', 'required', 'date'],
         ];
     }
 }

@@ -3,6 +3,10 @@
 namespace App\Services\Cotizaciones;
 
 use App\Models\Cotizaciones\Cliente;
+use App\Services\Agentes\AgentModelResolver;
+use App\Services\Agentes\AgentQueryOptions;
+use App\Services\Agentes\AppliesAgentQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +21,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ClienteService
 {
+    use AppliesAgentQuery;
+
+    public const AGENT_SORT_COLUMNS = [
+        'id',
+        'nombre',
+        'correo',
+        'telefono',
+        'created_at',
+        'updated_at',
+        'fecha_expiracion',
+    ];
+
+    public function __construct(
+        protected AgentModelResolver $agentModelResolver
+    ) {}
+
     /**
      * Lista clientes aplicando filtros opcionales.
      *
@@ -38,6 +58,57 @@ class ClienteService
             ->telefono($telefono)
             ->servicioCfe($servicioCfe)
             ->get();
+    }
+
+    /**
+     * Listado acotado para el API de agentes (limit/sort/fechas).
+     *
+     * @param array<string, mixed> $filtros
+     * @return Collection<int, Cliente>
+     */
+    public function buscarParaAgente(array $filtros): Collection
+    {
+        $options = AgentQueryOptions::fromArray($filtros, self::AGENT_SORT_COLUMNS);
+        $query = $this->baseAgentQuery($filtros);
+
+        return $this->applyAgentQuery($query, $options)->get();
+    }
+
+    /**
+     * Resuelve exactamente un cliente por criterios del agente.
+     *
+     * @param array<string, mixed> $criterios
+     */
+    public function resolverUnicoParaAgente(array $criterios): Cliente
+    {
+        /** @var Cliente */
+        return $this->agentModelResolver->resolveUniqueOrFail(
+            $this->baseAgentQuery($criterios),
+            'cliente'
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     */
+    protected function baseAgentQuery(array $filtros): Builder
+    {
+        $query = Cliente::query();
+
+        if (! empty($filtros['id'])) {
+            $query->where('id', $filtros['id']);
+        }
+
+        $nombre = $filtros['buscar_nombre'] ?? $filtros['nombre'] ?? null;
+        $correo = $filtros['buscar_correo'] ?? $filtros['correo'] ?? null;
+        $telefono = $filtros['buscar_telefono'] ?? $filtros['telefono'] ?? null;
+        $servicioCfe = $filtros['buscar_servicio_cfe'] ?? $filtros['servicio_cfe'] ?? null;
+
+        return $query
+            ->nombre($nombre)
+            ->correo($correo)
+            ->telefono($telefono)
+            ->servicioCfe($servicioCfe);
     }
 
     /**

@@ -12,14 +12,24 @@ class UpdateTarifaRequest extends AgentFormRequest
      */
     public function rules(): array
     {
-        /** @var Tarifa $tarifa */
+        /** @var Tarifa|null $tarifa */
         $tarifa = $this->route('tarifa');
+        $hasRouteModel = $tarifa instanceof Tarifa;
+
+        $tarifaRules = ['sometimes', 'required', 'string'];
+        if ($hasRouteModel) {
+            $tarifaRules[] = Rule::unique(Tarifa::class, 'tarifa')->ignore($tarifa->id);
+        } elseif ($this->filled('id')) {
+            $tarifaRules[] = Rule::unique(Tarifa::class, 'tarifa')->ignore($this->input('id'));
+        }
 
         return [
-            'tarifa' => ['required', 'string', Rule::unique(Tarifa::class, 'tarifa')->ignore($tarifa->id)],
-            'costo' => ['required', 'numeric'],
-            'pago_anual' => ['required', 'numeric'],
-            'pago_bimestral' => ['required', 'numeric'],
+            'buscar_tarifa' => [$hasRouteModel ? 'sometimes' : 'required_without:id', 'nullable', 'string'],
+            'id' => [$hasRouteModel ? 'sometimes' : 'required_without:buscar_tarifa', 'nullable', 'integer'],
+            'tarifa' => $tarifaRules,
+            'costo' => ['sometimes', 'required', 'numeric'],
+            'pago_anual' => ['sometimes', 'required', 'numeric'],
+            'pago_bimestral' => ['sometimes', 'required', 'numeric'],
         ];
     }
 }

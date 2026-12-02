@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Agentes;
 
+use App\Http\Controllers\Agentes\Concerns\ResolvesAgentLookups;
 use App\Http\Controllers\Agentes\Concerns\RespondsAsAgent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Agentes\RegistrarProductoCotizacionRequest;
@@ -14,6 +15,8 @@ use App\Services\Cotizaciones\CotizacionPdfService;
 use App\Services\Cotizaciones\CotizacionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 /**
  * API de cotizaciones para el agente externo.
@@ -23,6 +26,7 @@ use Illuminate\Http\Request;
 class CotizacionController extends Controller
 {
     use RespondsAsAgent;
+    use ResolvesAgentLookups;
 
     public function __construct(
         protected CotizacionService $cotizacionService,
@@ -31,27 +35,17 @@ class CotizacionController extends Controller
     ) {}
 
     /**
-     * Lista cotizaciones. Filtros: cliente_id, status_id, numero_servicio.
+     * Lista cotizaciones. Filtros: cliente_id, status_id, numero_servicio, sort, fechas, limit.
      */
     public function index(Request $request): JsonResponse
     {
-        $query = Cotizacion::query()
-            ->with(['cliente', 'tarifa.tipoTarifa'])
-            ->latest('id');
+        $filtros = $request->query();
+        $cotizaciones = $this->cotizacionService->buscarParaAgente($filtros);
 
-        if ($request->filled('cliente_id')) {
-            $query->where('cliente_id', $request->query('cliente_id'));
-        }
+        $data = CotizacionResource::collection($cotizaciones);
+        $this->logAgentIo(__METHOD__, $filtros, $data);
 
-        if ($request->filled('status_id')) {
-            $query->where('status_id', $request->query('status_id'));
-        }
-
-        if ($request->filled('numero_servicio')) {
-            $query->where('numero_servicio', 'like', '%' . $request->query('numero_servicio') . '%');
-        }
-
-        return $this->agentSuccess(CotizacionResource::collection($query->get()));
+        return $this->agentSuccess($data);
     }
 
     /**
@@ -66,16 +60,22 @@ class CotizacionController extends Controller
             'servicios',
         ]);
 
-        return $this->agentSuccess(new CotizacionResource($cotizacion));
+        $data = new CotizacionResource($cotizacion);
+        $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], $data);
+
+        return $this->agentSuccess($data);
     }
 
     /**
-     * Crea cotización (incluye productos iniciales y servicios por defecto).
+     * Crea cotización (cliente/tarifa por id o buscar_*).
      */
     public function store(StoreCotizacionRequest $request): JsonResponse
     {
+        $payload = $request->validated();
+
         try {
-            $cotizacion = $this->cotizacionService->crear($request->validated());
+            $datos = $this->cotizacionService->resolverReferenciasParaCrear($payload);
+            $cotizacion = $this->cotizacionService->crear($datos);
             session()->forget('cotizacion_id');
 
             $cotizacion->load([
@@ -85,23 +85,58 @@ class CotizacionController extends Controller
                 'servicios',
             ]);
 
+            $data = new CotizacionResource($cotizacion);
+            $this->logAgentIo(__METHOD__, $payload, $data);
+
             return $this->agentSuccess(
-                new CotizacionResource($cotizacion),
+                $data,
                 'Cotización creada correctamente',
                 201
             );
         } catch (\Throwable $e) {
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
+            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo crear la cotización', $e->getMessage());
         }
     }
 
     /**
-     * Actualiza datos de cabecera de la cotización.
+     * Actualiza datos de cabecera de la cotización por ID o buscar_*.
      */
-    public function update(UpdateCotizacionRequest $request, Cotizacion $cotizacion): JsonResponse
+    public function update(UpdateCotizacionRequest $request, ?Cotizacion $cotizacion = null): JsonResponse
     {
+        $payload = $request->validated();
+
         try {
-            $cotizacion->update($request->validated());
+            $cotizacion ??= $this->cotizacionService->resolverUnicoParaAgente(
+                $this->extractLookupCriteria($payload, [
+                    'id',
+                    'buscar_numero_servicio',
+                    'cliente_id',
+                ])
+            );
+
+            $datos = $this->exceptLookupKeys($payload);
+            unset($datos['id']);
+
+            if (isset($datos['numero_servicio'])) {
+                $validator = Validator::make(
+                    ['numero_servicio' => $datos['numero_servicio']],
+                    ['numero_servicio' => [Rule::unique(Cotizacion::class, 'numero_servicio')->ignore($cotizacion->id)]]
+                );
+
+                if ($validator->fails()) {
+                    return $this->agentError('Error de validación', $validator->errors(), 422);
+                }
+            }
+
+            $cotizacion->update($datos);
             $cotizacion->load([
                 'cliente',
                 'tarifa.tipoTarifa',
@@ -109,11 +144,25 @@ class CotizacionController extends Controller
                 'servicios',
             ]);
 
+            $data = new CotizacionResource($cotizacion);
+            $this->logAgentIo(__METHOD__, [
+                'cotizacion_id' => $cotizacion->id,
+                ...$payload,
+            ], $data);
+
             return $this->agentSuccess(
-                new CotizacionResource($cotizacion),
+                $data,
                 'Cotización actualizada correctamente'
             );
         } catch (\Throwable $e) {
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
+            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo actualizar la cotización', $e->getMessage());
         }
     }
@@ -125,14 +174,28 @@ class CotizacionController extends Controller
         RegistrarProductoCotizacionRequest $request,
         Cotizacion $cotizacion
     ): JsonResponse {
+        $payload = $request->validated();
+
         try {
-            $this->cotizacionService->registrarPanel(
-                $cotizacion->id,
-                (int) $request->validated('producto_id')
-            );
+            $productoId = $this->cotizacionService->resolverProductoId($payload);
+            $this->cotizacionService->registrarPanel($cotizacion->id, $productoId);
+
+            $this->logAgentIo(__METHOD__, [
+                'cotizacion_id' => $cotizacion->id,
+                ...$payload,
+                'producto_id_resuelto' => $productoId,
+            ], ['ok' => true]);
 
             return $this->show($cotizacion->fresh());
         } catch (\Throwable $e) {
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
+            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo registrar el panel', $e->getMessage());
         }
     }
@@ -144,16 +207,30 @@ class CotizacionController extends Controller
         RegistrarProductoCotizacionRequest $request,
         Cotizacion $cotizacion
     ): JsonResponse {
+        $payload = $request->validated();
+
         try {
+            $productoId = $this->cotizacionService->resolverProductoId($payload);
             $cotizacion->load(['cliente', 'productos.productos.categoria', 'productos.productos.productoInicial']);
 
-            $this->cotizacionService->registrarInversor(
-                $cotizacion,
-                (int) $request->validated('producto_id')
-            );
+            $this->cotizacionService->registrarInversor($cotizacion, $productoId);
+
+            $this->logAgentIo(__METHOD__, [
+                'cotizacion_id' => $cotizacion->id,
+                ...$payload,
+                'producto_id_resuelto' => $productoId,
+            ], ['ok' => true]);
 
             return $this->show($cotizacion->fresh());
         } catch (\Throwable $e) {
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
+            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo registrar el inversor', $e->getMessage());
         }
     }
@@ -165,9 +242,12 @@ class CotizacionController extends Controller
     {
         try {
             $this->cotizacionService->finalizar($cotizacion);
+            $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], ['ok' => true]);
 
             return $this->show($cotizacion->fresh());
         } catch (\Throwable $e) {
+            $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo finalizar la cotización', $e->getMessage());
         }
     }
@@ -179,13 +259,17 @@ class CotizacionController extends Controller
     {
         try {
             $ruta = $this->pdfService->generarYGuardar($cotizacion);
-
-            return $this->agentSuccess([
+            $data = [
                 'cotizacion_id' => $cotizacion->id,
                 'pdf_path' => $ruta,
                 'url_pdf' => asset('storage/' . $ruta),
-            ], 'PDF generado correctamente');
+            ];
+            $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], $data);
+
+            return $this->agentSuccess($data, 'PDF generado correctamente');
         } catch (\Throwable $e) {
+            $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo generar el PDF', $e->getMessage());
         }
     }
@@ -204,11 +288,16 @@ class CotizacionController extends Controller
 
             $this->mailService->enviar($cotizacion);
 
-            return $this->agentSuccess([
+            $data = [
                 'cotizacion_id' => $cotizacion->id,
                 'correo' => $cotizacion->correo,
-            ], 'Correo enviado correctamente');
+            ];
+            $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], $data);
+
+            return $this->agentSuccess($data, 'Correo enviado correctamente');
         } catch (\Throwable $e) {
+            $this->logAgentIo(__METHOD__, ['cotizacion_id' => $cotizacion->id], ['error' => $e->getMessage()]);
+
             return $this->agentError('No se pudo enviar el correo', $e->getMessage());
         }
     }

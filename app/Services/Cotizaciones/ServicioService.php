@@ -3,6 +3,10 @@
 namespace App\Services\Cotizaciones;
 
 use App\Models\Cotizaciones\Servicio;
+use App\Services\Agentes\AgentModelResolver;
+use App\Services\Agentes\AgentQueryOptions;
+use App\Services\Agentes\AppliesAgentQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +21,20 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ServicioService
 {
+    use AppliesAgentQuery;
+
+    public const AGENT_SORT_COLUMNS = [
+        'id',
+        'servicio',
+        'orden',
+        'created_at',
+        'updated_at',
+    ];
+
+    public function __construct(
+        protected AgentModelResolver $agentModelResolver
+    ) {}
+
     /**
      * Lista servicios aplicando filtros opcionales, ordenados por orden.
      *
@@ -31,6 +49,49 @@ class ServicioService
             ->descripcion($descripcion)
             ->orderBy('orden')
             ->get();
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     * @return Collection<int, Servicio>
+     */
+    public function buscarParaAgente(array $filtros): Collection
+    {
+        $options = AgentQueryOptions::fromArray($filtros, self::AGENT_SORT_COLUMNS);
+        $query = $this->baseAgentQuery($filtros);
+
+        return $this->applyAgentQuery($query, $options)->get();
+    }
+
+    /**
+     * @param array<string, mixed> $criterios
+     */
+    public function resolverUnicoParaAgente(array $criterios): Servicio
+    {
+        /** @var Servicio */
+        return $this->agentModelResolver->resolveUniqueOrFail(
+            $this->baseAgentQuery($criterios),
+            'servicio'
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     */
+    protected function baseAgentQuery(array $filtros): Builder
+    {
+        $query = Servicio::query();
+
+        if (! empty($filtros['id'])) {
+            $query->where('id', $filtros['id']);
+        }
+
+        $servicio = $filtros['buscar_servicio'] ?? $filtros['servicio'] ?? null;
+        $descripcion = $filtros['buscar_descripcion'] ?? $filtros['descripcion'] ?? null;
+
+        return $query
+            ->servicio($servicio)
+            ->descripcion($descripcion);
     }
 
     /**

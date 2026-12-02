@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 |
 | Here is where you can register API routes for your application. These
 | routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
+| be assigned to the "api" middleware group. Make sure to create something great!
 |
 */
 
@@ -36,6 +36,20 @@ Route::prefix('v1/agent')->group(function () {
                 ],
             ]);
         });
+
+        Route::put('clientes', [ClienteController::class, 'update']);
+        Route::patch('clientes', [ClienteController::class, 'update']);
+        Route::delete('clientes', [ClienteController::class, 'destroy']);
+
+        Route::put('productos', [ProductoController::class, 'update']);
+        Route::patch('productos', [ProductoController::class, 'update']);
+        Route::delete('productos', [ProductoController::class, 'destroy']);
+
+        Route::put('tarifas', [TarifaController::class, 'update']);
+        Route::patch('tarifas', [TarifaController::class, 'update']);
+
+        Route::put('cotizaciones', [CotizacionController::class, 'update']);
+        Route::patch('cotizaciones', [CotizacionController::class, 'update']);
 
         Route::apiResource('clientes', ClienteController::class);
         Route::apiResource('productos', ProductoController::class);

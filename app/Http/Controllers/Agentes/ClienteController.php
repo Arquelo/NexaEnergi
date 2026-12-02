@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Agentes;
 
+use App\Http\Controllers\Agentes\Concerns\ResolvesAgentLookups;
 use App\Http\Controllers\Agentes\Concerns\RespondsAsAgent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Agentes\StoreClienteRequest;
@@ -11,6 +12,8 @@ use App\Models\Cotizaciones\Cliente;
 use App\Services\Cotizaciones\ClienteService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * API de clientes para el agente externo.
@@ -20,25 +23,22 @@ use Illuminate\Http\Request;
 class ClienteController extends Controller
 {
     use RespondsAsAgent;
+    use ResolvesAgentLookups;
 
     public function __construct(
         protected ClienteService $clienteService
     ) {}
 
     /**
-     * Lista clientes. Filtros: nombre, correo, telefono, servicio_cfe.
+     * Lista clientes. Filtros: nombre, correo, telefono, servicio_cfe, sort, fechas, limit.
      */
     public function index(Request $request): JsonResponse
     {
-        $clientes = $this->clienteService->listar(
-            $request->query('nombre'),
-            $request->query('correo'),
-            $request->query('telefono'),
-            $request->query('servicio_cfe')
-        );
+        $filtros = $request->query();
+        $clientes = $this->clienteService->buscarParaAgente($filtros);
 
         $data = ClienteResource::collection($clientes);
-        $this->logAgentIo(__METHOD__, $request->query(), $data);
+        $this->logAgentIo(__METHOD__, $filtros, $data);
 
         return $this->agentSuccess($data);
     }
@@ -70,6 +70,12 @@ class ClienteController extends Controller
                 201
             );
         } catch (\Throwable $e) {
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $request->validated(), ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
             $this->logAgentIo(__METHOD__, $request->validated(), [
                 'error' => $e->getMessage(),
             ]);
@@ -79,16 +85,42 @@ class ClienteController extends Controller
     }
 
     /**
-     * Actualiza un cliente.
+     * Actualiza un cliente por ID de ruta o por criterios buscar_*.
      */
-    public function update(UpdateClienteRequest $request, Cliente $cliente): JsonResponse
+    public function update(UpdateClienteRequest $request, ?Cliente $cliente = null): JsonResponse
     {
+        $payload = $request->validated();
+
         try {
-            $this->clienteService->actualizar($cliente, $request->validated());
+            $cliente ??= $this->clienteService->resolverUnicoParaAgente(
+                $this->extractLookupCriteria($payload, [
+                    'id',
+                    'buscar_nombre',
+                    'buscar_correo',
+                    'buscar_telefono',
+                    'buscar_servicio_cfe',
+                ])
+            );
+
+            $datos = $this->exceptLookupKeys($payload);
+            unset($datos['id']);
+
+            if (isset($datos['telefono'])) {
+                $validator = Validator::make(
+                    ['telefono' => $datos['telefono']],
+                    ['telefono' => [Rule::unique(Cliente::class, 'telefono')->ignore($cliente->id)]]
+                );
+
+                if ($validator->fails()) {
+                    return $this->agentError('Error de validación', $validator->errors(), 422);
+                }
+            }
+
+            $this->clienteService->actualizar($cliente, $datos);
             $data = new ClienteResource($cliente->fresh());
             $this->logAgentIo(__METHOD__, [
                 'cliente_id' => $cliente->id,
-                ...$request->validated(),
+                ...$payload,
             ], $data);
 
             return $this->agentSuccess(
@@ -96,10 +128,13 @@ class ClienteController extends Controller
                 'Cliente actualizado correctamente'
             );
         } catch (\Throwable $e) {
-            $this->logAgentIo(__METHOD__, [
-                'cliente_id' => $cliente->id,
-                ...$request->validated(),
-            ], [
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
+            $this->logAgentIo(__METHOD__, $payload, [
                 'error' => $e->getMessage(),
             ]);
 
@@ -108,18 +143,36 @@ class ClienteController extends Controller
     }
 
     /**
-     * Elimina un cliente.
+     * Elimina un cliente por ID de ruta o por criterios buscar_*.
      */
-    public function destroy(Cliente $cliente): JsonResponse
+    public function destroy(Request $request, ?Cliente $cliente = null): JsonResponse
     {
+        $payload = $request->all();
+
         try {
-            $payload = ['cliente_id' => $cliente->id];
+            $cliente ??= $this->clienteService->resolverUnicoParaAgente(
+                $this->extractLookupCriteria($payload, [
+                    'id',
+                    'buscar_nombre',
+                    'buscar_correo',
+                    'buscar_telefono',
+                    'buscar_servicio_cfe',
+                ])
+            );
+
+            $logPayload = ['cliente_id' => $cliente->id, ...$payload];
             $this->clienteService->eliminar($cliente);
-            $this->logAgentIo(__METHOD__, $payload, null);
+            $this->logAgentIo(__METHOD__, $logPayload, null);
 
             return $this->agentSuccess(null, 'Cliente eliminado correctamente');
         } catch (\Throwable $e) {
-            $this->logAgentIo(__METHOD__, ['cliente_id' => $cliente->id], [
+            if ($response = $this->agentExceptionResponse($e)) {
+                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
+
+                return $response;
+            }
+
+            $this->logAgentIo(__METHOD__, $payload, [
                 'error' => $e->getMessage(),
             ]);
 

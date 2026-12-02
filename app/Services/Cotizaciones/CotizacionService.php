@@ -7,6 +7,10 @@ use App\Models\Cotizaciones\Cotizacion;
 use App\Models\Cotizaciones\CotizacionProducto;
 use App\Models\Cotizaciones\Producto;
 use App\Models\Cotizaciones\ProductoInicial;
+use App\Services\Agentes\AgentModelResolver;
+use App\Services\Agentes\AgentQueryOptions;
+use App\Services\Agentes\AppliesAgentQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
@@ -18,6 +22,18 @@ use RuntimeException;
  */
 class CotizacionService
 {
+    use AppliesAgentQuery;
+
+    public const AGENT_SORT_COLUMNS = [
+        'id',
+        'cliente_id',
+        'status_id',
+        'numero_servicio',
+        'created_at',
+        'updated_at',
+        'fecha_inicial',
+    ];
+
     /**
      * Inyecta los servicios de productos y servicios cotizados.
      *
@@ -26,8 +42,110 @@ class CotizacionService
      */
     public function __construct(
         protected CotizacionProductoService $productoService,
-        protected CotizacionServicioService $servicioService
+        protected CotizacionServicioService $servicioService,
+        protected AgentModelResolver $agentModelResolver,
+        protected ClienteService $clienteService,
+        protected TarifaService $tarifaService,
+        protected ProductoService $catalogoProductoService
     ) {}
+
+    /**
+     * @param array<string, mixed> $filtros
+     * @return Collection<int, Cotizacion>
+     */
+    public function buscarParaAgente(array $filtros): Collection
+    {
+        $options = AgentQueryOptions::fromArray($filtros, self::AGENT_SORT_COLUMNS);
+        $query = $this->baseAgentQuery($filtros)->with(['cliente', 'tarifa.tipoTarifa']);
+
+        return $this->applyAgentQuery($query, $options)->get();
+    }
+
+    /**
+     * @param array<string, mixed> $criterios
+     */
+    public function resolverUnicoParaAgente(array $criterios): Cotizacion
+    {
+        /** @var Cotizacion */
+        return $this->agentModelResolver->resolveUniqueOrFail(
+            $this->baseAgentQuery($criterios),
+            'cotización'
+        );
+    }
+
+    /**
+     * Resuelve cliente_id / tarifa_id a partir de IDs o búsquedas por nombre.
+     *
+     * @param array<string, mixed> $datos
+     * @return array<string, mixed>
+     */
+    public function resolverReferenciasParaCrear(array $datos): array
+    {
+        if (empty($datos['cliente_id'])) {
+            $datos['cliente_id'] = $this->clienteService->resolverUnicoParaAgente([
+                'buscar_nombre' => $datos['buscar_cliente_nombre'] ?? null,
+                'buscar_correo' => $datos['buscar_cliente_correo'] ?? null,
+                'buscar_telefono' => $datos['buscar_cliente_telefono'] ?? null,
+            ])->id;
+        }
+
+        if (empty($datos['tarifa_id'])) {
+            $datos['tarifa_id'] = $this->tarifaService->resolverUnicoParaAgente([
+                'buscar_tarifa' => $datos['buscar_tarifa'] ?? null,
+            ])->id;
+        }
+
+        return collect($datos)->except([
+            'buscar_cliente_nombre',
+            'buscar_cliente_correo',
+            'buscar_cliente_telefono',
+            'buscar_tarifa',
+        ])->all();
+    }
+
+    /**
+     * Resuelve producto_id desde id o búsqueda por nombre/marca.
+     *
+     * @param array<string, mixed> $datos
+     */
+    public function resolverProductoId(array $datos): int
+    {
+        if (! empty($datos['producto_id'])) {
+            return (int) $datos['producto_id'];
+        }
+
+        return (int) $this->catalogoProductoService->resolverUnicoParaAgente([
+            'buscar_producto' => $datos['buscar_producto'] ?? null,
+            'buscar_marca' => $datos['buscar_marca'] ?? null,
+        ])->id;
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     */
+    protected function baseAgentQuery(array $filtros): Builder
+    {
+        $query = Cotizacion::query();
+
+        if (! empty($filtros['id'])) {
+            $query->where('id', $filtros['id']);
+        }
+
+        if (! empty($filtros['cliente_id'])) {
+            $query->where('cliente_id', $filtros['cliente_id']);
+        }
+
+        if (! empty($filtros['status_id'])) {
+            $query->where('status_id', $filtros['status_id']);
+        }
+
+        $numeroServicio = $filtros['buscar_numero_servicio'] ?? $filtros['numero_servicio'] ?? null;
+        if ($numeroServicio !== null && $numeroServicio !== '') {
+            $query->where('numero_servicio', 'like', '%' . $numeroServicio . '%');
+        }
+
+        return $query;
+    }
 
     /**
      * Obtiene la cotización activa desde sesión.

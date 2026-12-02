@@ -5,6 +5,10 @@ namespace App\Services\Cotizaciones;
 use App\Models\Cotizaciones\Categoria;
 use App\Models\Cotizaciones\Moneda;
 use App\Models\Cotizaciones\Producto;
+use App\Services\Agentes\AgentModelResolver;
+use App\Services\Agentes\AgentQueryOptions;
+use App\Services\Agentes\AppliesAgentQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use RuntimeException;
@@ -16,6 +20,22 @@ use RuntimeException;
  */
 class ProductoService
 {
+    use AppliesAgentQuery;
+
+    public const AGENT_SORT_COLUMNS = [
+        'id',
+        'producto',
+        'marca',
+        'precio_mxn',
+        'orden',
+        'created_at',
+        'updated_at',
+    ];
+
+    public function __construct(
+        protected AgentModelResolver $agentModelResolver
+    ) {}
+
     /**
      * Lista productos aplicando filtros opcionales.
      *
@@ -43,6 +63,57 @@ class ProductoService
     }
 
     /**
+     * @param array<string, mixed> $filtros
+     * @return Collection<int, Producto>
+     */
+    public function buscarParaAgente(array $filtros): Collection
+    {
+        $options = AgentQueryOptions::fromArray($filtros, self::AGENT_SORT_COLUMNS);
+        $query = $this->baseAgentQuery($filtros)->with(['categoria.tipoProducto', 'moneda']);
+
+        return $this->applyAgentQuery($query, $options)->get();
+    }
+
+    /**
+     * @param array<string, mixed> $criterios
+     */
+    public function resolverUnicoParaAgente(array $criterios): Producto
+    {
+        /** @var Producto */
+        return $this->agentModelResolver->resolveUniqueOrFail(
+            $this->baseAgentQuery($criterios),
+            'producto'
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     */
+    protected function baseAgentQuery(array $filtros): Builder
+    {
+        $query = Producto::query();
+
+        if (! empty($filtros['id'])) {
+            $query->where('id', $filtros['id']);
+        }
+
+        $producto = $filtros['buscar_producto'] ?? $filtros['producto'] ?? null;
+        $caracteristicas = $filtros['buscar_caracteristicas'] ?? $filtros['caracteristicas'] ?? null;
+        $marca = $filtros['buscar_marca'] ?? $filtros['marca'] ?? null;
+        $categoriaId = $filtros['categoria_id'] ?? null;
+        $monedaId = $filtros['moneda_id'] ?? null;
+        $tipoProductoId = $filtros['tipo_producto_id'] ?? null;
+
+        return $query
+            ->producto($producto)
+            ->caracteristicas($caracteristicas)
+            ->marca($marca)
+            ->categoriaId($categoriaId)
+            ->monedaId($monedaId)
+            ->tipoProductoId($tipoProductoId);
+    }
+
+    /**
      * Obtiene monedas y categorías para filtros del índice.
      *
      * @return array{monedas: Collection, categorias: Collection}
@@ -66,6 +137,56 @@ class ProductoService
             'monedas' => Moneda::all(),
             'categorias' => Categoria::with('tipoProducto')->get(),
         ];
+    }
+
+    /**
+     * Resuelve categoría por id o nombre único.
+     *
+     * @param array<string, mixed> $datos
+     */
+    public function resolverCategoriaId(array $datos): ?int
+    {
+        if (! empty($datos['categoria_id'])) {
+            return (int) $datos['categoria_id'];
+        }
+
+        $buscar = $datos['buscar_categoria'] ?? null;
+        if ($buscar === null || $buscar === '') {
+            return null;
+        }
+
+        /** @var Categoria $categoria */
+        $categoria = $this->agentModelResolver->resolveUniqueOrFail(
+            Categoria::query()->categoria($buscar),
+            'categoría'
+        );
+
+        return (int) $categoria->id;
+    }
+
+    /**
+     * Resuelve moneda por id o nombre único.
+     *
+     * @param array<string, mixed> $datos
+     */
+    public function resolverMonedaId(array $datos): ?int
+    {
+        if (! empty($datos['moneda_id'])) {
+            return (int) $datos['moneda_id'];
+        }
+
+        $buscar = $datos['buscar_moneda'] ?? null;
+        if ($buscar === null || $buscar === '') {
+            return null;
+        }
+
+        /** @var Moneda $moneda */
+        $moneda = $this->agentModelResolver->resolveUniqueOrFail(
+            Moneda::query()->where('moneda', 'like', '%' . $buscar . '%'),
+            'moneda'
+        );
+
+        return (int) $moneda->id;
     }
 
     /**

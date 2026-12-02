@@ -10,6 +10,10 @@ use App\Models\Cotizaciones\TarifaInformacionDac;
 use App\Models\Cotizaciones\TarifaResidencialConfiguracion;
 use App\Models\Cotizaciones\TarifaVerano;
 use App\Models\Cotizaciones\TipoTarifa;
+use App\Services\Agentes\AgentModelResolver;
+use App\Services\Agentes\AgentQueryOptions;
+use App\Services\Agentes\AppliesAgentQuery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
@@ -21,6 +25,21 @@ use RuntimeException;
  */
 class TarifaService
 {
+    use AppliesAgentQuery;
+
+    public const AGENT_SORT_COLUMNS = [
+        'id',
+        'tarifa',
+        'costo',
+        'tipo_tarifa_id',
+        'created_at',
+        'updated_at',
+    ];
+
+    public function __construct(
+        protected AgentModelResolver $agentModelResolver
+    ) {}
+
     /**
      * Lista tarifas con filtros opcionales.
      *
@@ -40,6 +59,53 @@ class TarifaService
             ->tarifa($tarifa)
             ->tipoTarifaId($tipoTarifaId)
             ->get();
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     * @return Collection<int, Tarifa>
+     */
+    public function buscarParaAgente(array $filtros): Collection
+    {
+        $options = AgentQueryOptions::fromArray($filtros, self::AGENT_SORT_COLUMNS);
+        $query = $this->baseAgentQuery($filtros)->with(
+            'tipoTarifa',
+            'tarifaEmpresarialConfigurcion',
+            'tarifaResidencialConfiguracion'
+        );
+
+        return $this->applyAgentQuery($query, $options)->get();
+    }
+
+    /**
+     * @param array<string, mixed> $criterios
+     */
+    public function resolverUnicoParaAgente(array $criterios): Tarifa
+    {
+        /** @var Tarifa */
+        return $this->agentModelResolver->resolveUniqueOrFail(
+            $this->baseAgentQuery($criterios),
+            'tarifa'
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $filtros
+     */
+    protected function baseAgentQuery(array $filtros): Builder
+    {
+        $query = Tarifa::query();
+
+        if (! empty($filtros['id'])) {
+            $query->where('id', $filtros['id']);
+        }
+
+        $tarifa = $filtros['buscar_tarifa'] ?? $filtros['tarifa'] ?? null;
+        $tipoTarifaId = $filtros['tipo_tarifa_id'] ?? null;
+
+        return $query
+            ->tarifa($tarifa)
+            ->tipoTarifaId($tipoTarifaId);
     }
 
     /**

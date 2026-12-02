@@ -18,11 +18,21 @@ class StoreProductoRequest extends AgentFormRequest
             'caracteristicas' => ['required', 'string'],
             'precio_mxn' => ['required', 'numeric'],
             'precio_usd' => ['required', 'numeric'],
-            'moneda_id' => ['required', Rule::exists(Moneda::class, 'id')],
+            'moneda_id' => [
+                'required_without:buscar_moneda',
+                'nullable',
+                Rule::exists(Moneda::class, 'id'),
+            ],
+            'buscar_moneda' => ['required_without:moneda_id', 'nullable', 'string'],
             'descuento' => ['required', 'integer'],
             'marca' => ['required', 'string'],
             'capacidad' => ['required', 'numeric'],
-            'categoria_id' => ['required', Rule::exists(Categoria::class, 'id')],
+            'categoria_id' => [
+                'required_without:buscar_categoria',
+                'nullable',
+                Rule::exists(Categoria::class, 'id'),
+            ],
+            'buscar_categoria' => ['required_without:categoria_id', 'nullable', 'string'],
             'consumo_bimestral' => ['required', 'numeric'],
             'orden' => ['required', 'numeric'],
         ];

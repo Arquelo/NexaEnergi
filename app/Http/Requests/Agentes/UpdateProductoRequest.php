@@ -4,6 +4,7 @@ namespace App\Http\Requests\Agentes;
 
 use App\Models\Cotizaciones\Categoria;
 use App\Models\Cotizaciones\Moneda;
+use App\Models\Cotizaciones\Producto;
 use Illuminate\Validation\Rule;
 
 class UpdateProductoRequest extends AgentFormRequest
@@ -13,18 +14,27 @@ class UpdateProductoRequest extends AgentFormRequest
      */
     public function rules(): array
     {
+        /** @var Producto|null $producto */
+        $producto = $this->route('producto');
+        $hasRouteModel = $producto instanceof Producto;
+
         return [
-            'producto' => ['required', 'string'],
-            'caracteristicas' => ['required', 'string'],
-            'precio_mxn' => ['required', 'numeric'],
-            'precio_usd' => ['required', 'numeric'],
-            'moneda_id' => ['required', Rule::exists(Moneda::class, 'id')],
-            'descuento' => ['required', 'integer'],
-            'marca' => ['required', 'string'],
-            'capacidad' => ['required', 'numeric'],
-            'categoria_id' => ['required', Rule::exists(Categoria::class, 'id')],
-            'consumo_bimestral' => ['required', 'numeric'],
-            'orden' => ['required', 'numeric'],
+            'buscar_producto' => [$hasRouteModel ? 'sometimes' : 'required_without_all:buscar_marca,id', 'nullable', 'string'],
+            'buscar_marca' => ['sometimes', 'nullable', 'string'],
+            'id' => [$hasRouteModel ? 'sometimes' : 'required_without_all:buscar_producto,buscar_marca', 'nullable', 'integer'],
+            'producto' => ['sometimes', 'required', 'string'],
+            'caracteristicas' => ['sometimes', 'required', 'string'],
+            'precio_mxn' => ['sometimes', 'required', 'numeric'],
+            'precio_usd' => ['sometimes', 'required', 'numeric'],
+            'moneda_id' => ['sometimes', 'required', Rule::exists(Moneda::class, 'id')],
+            'buscar_moneda' => ['sometimes', 'nullable', 'string'],
+            'descuento' => ['sometimes', 'required', 'integer'],
+            'marca' => ['sometimes', 'required', 'string'],
+            'capacidad' => ['sometimes', 'required', 'numeric'],
+            'categoria_id' => ['sometimes', 'required', Rule::exists(Categoria::class, 'id')],
+            'buscar_categoria' => ['sometimes', 'nullable', 'string'],
+            'consumo_bimestral' => ['sometimes', 'required', 'numeric'],
+            'orden' => ['sometimes', 'required', 'numeric'],
         ];
     }
 }

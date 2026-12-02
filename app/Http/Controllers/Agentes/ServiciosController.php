@@ -22,16 +22,17 @@ class ServiciosController extends Controller
     ) {}
 
     /**
-     * Lista servicios. Filtros: servicio, descripcion.
+     * Lista servicios. Filtros: servicio, descripcion, sort, fechas, limit.
      */
     public function index(Request $request): JsonResponse
     {
-        $servicios = $this->servicioService->listar(
-            $request->query('servicio'),
-            $request->query('descripcion')
-        );
+        $filtros = $request->query();
+        $servicios = $this->servicioService->buscarParaAgente($filtros);
 
-        return $this->agentSuccess(ServicioResource::collection($servicios));
+        $data = ServicioResource::collection($servicios);
+        $this->logAgentIo(__METHOD__, $filtros, $data);
+
+        return $this->agentSuccess($data);
     }
 
     /**
@@ -39,6 +40,9 @@ class ServiciosController extends Controller
      */
     public function show(Servicio $servicio): JsonResponse
     {
-        return $this->agentSuccess(new ServicioResource($servicio));
+        $data = new ServicioResource($servicio);
+        $this->logAgentIo(__METHOD__, ['servicio_id' => $servicio->id], $data);
+
+        return $this->agentSuccess($data);
     }
 }
