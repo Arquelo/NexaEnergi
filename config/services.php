@@ -35,4 +35,13 @@ return [
         'url' => env('URL_LIBRERIA_ORG_CHART', 'https://quickchart.io/chart'),
     ],
 
+    'azure' => [
+        'tenant_id' => env('AZURE_TENANT_ID'),
+        'client_id' => env('AZURE_CLIENT_ID'),
+        'client_secret' => env('AZURE_CLIENT_SECRET'),
+        'agent_endpoint' => env('AZURE_AGENT_ENDPOINT'),
+        'scope' => 'https://ai.azure.com/.default',
+        'api_version' => env('AZURE_AGENT_API_VERSION', 'v1'),
+    ],
+
 ];

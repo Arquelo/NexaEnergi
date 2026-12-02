@@ -38,6 +38,9 @@ class RouteServiceProvider extends ServiceProvider
             // Modulo de cotizaciones
             Route::middleware('web')
                 ->group(base_path('routes/cotizaciones.php'));
+            // Modulo Azure / Asistente IA
+            Route::middleware('web')
+                ->group(base_path('routes/azure.php'));
         });
     }
 }

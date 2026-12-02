@@ -114,6 +114,13 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
+                                        <a class="dropdown-item {{ request()->routeIs('agent.*') ? 'active' : '' }}"
+                                           href="{{ route('agent.index') }}">
+                                            <i class="fa-solid fa-wand-magic-sparkles"></i> Asistencia IA
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
                                         <form method="POST" action="{{ route('logout') }}">
                                             @csrf
                                             <button type="submit" class="dropdown-item">
@@ -153,3 +160,6 @@
 
 @push('scripts')
 @endpush
+
+
+

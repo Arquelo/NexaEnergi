@@ -37,7 +37,10 @@ class ClienteController extends Controller
             $request->query('servicio_cfe')
         );
 
-        return $this->agentSuccess(ClienteResource::collection($clientes));
+        $data = ClienteResource::collection($clientes);
+        $this->logAgentIo(__METHOD__, $request->query(), $data);
+
+        return $this->agentSuccess($data);
     }
 
     /**
@@ -45,7 +48,10 @@ class ClienteController extends Controller
      */
     public function show(Cliente $cliente): JsonResponse
     {
-        return $this->agentSuccess(new ClienteResource($cliente));
+        $data = new ClienteResource($cliente);
+        $this->logAgentIo(__METHOD__, ['cliente_id' => $cliente->id], $data);
+
+        return $this->agentSuccess($data);
     }
 
     /**
@@ -55,13 +61,19 @@ class ClienteController extends Controller
     {
         try {
             $cliente = $this->clienteService->crear($request->validated());
+            $data = new ClienteResource($cliente);
+            $this->logAgentIo(__METHOD__, $request->validated(), $data);
 
             return $this->agentSuccess(
-                new ClienteResource($cliente),
+                $data,
                 'Cliente creado correctamente',
                 201
             );
         } catch (\Throwable $e) {
+            $this->logAgentIo(__METHOD__, $request->validated(), [
+                'error' => $e->getMessage(),
+            ]);
+
             return $this->agentError('No se pudo crear el cliente', $e->getMessage());
         }
     }
@@ -73,12 +85,24 @@ class ClienteController extends Controller
     {
         try {
             $this->clienteService->actualizar($cliente, $request->validated());
+            $data = new ClienteResource($cliente->fresh());
+            $this->logAgentIo(__METHOD__, [
+                'cliente_id' => $cliente->id,
+                ...$request->validated(),
+            ], $data);
 
             return $this->agentSuccess(
-                new ClienteResource($cliente->fresh()),
+                $data,
                 'Cliente actualizado correctamente'
             );
         } catch (\Throwable $e) {
+            $this->logAgentIo(__METHOD__, [
+                'cliente_id' => $cliente->id,
+                ...$request->validated(),
+            ], [
+                'error' => $e->getMessage(),
+            ]);
+
             return $this->agentError('No se pudo actualizar el cliente', $e->getMessage());
         }
     }
@@ -89,10 +113,16 @@ class ClienteController extends Controller
     public function destroy(Cliente $cliente): JsonResponse
     {
         try {
+            $payload = ['cliente_id' => $cliente->id];
             $this->clienteService->eliminar($cliente);
+            $this->logAgentIo(__METHOD__, $payload, null);
 
             return $this->agentSuccess(null, 'Cliente eliminado correctamente');
         } catch (\Throwable $e) {
+            $this->logAgentIo(__METHOD__, ['cliente_id' => $cliente->id], [
+                'error' => $e->getMessage(),
+            ]);
+
             return $this->agentError('No se pudo eliminar el cliente', $e->getMessage());
         }
     }
