@@ -31,7 +31,5 @@ public/hot
 public/build
 tests
 phpunit.xml
-vite.config.js
-tailwind.config.js
-postcss.config.js
-package-lock.json
+# NO ignorar package-lock.json ni configs de Vite:
+# Railway/Nixpacks hace COPY vía Docker y luego `npm ci` / `vite build`.
