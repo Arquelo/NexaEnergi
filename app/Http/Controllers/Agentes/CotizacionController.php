@@ -267,23 +267,22 @@ class CotizacionController extends Controller
 
     /**
      * Envía por correo el PDF de la cotización.
-     * Si aún no hay PDF, lo genera antes de enviar.
+     * Genera (o regenera) el PDF si no hay ruta en BD o el archivo ya no existe en disco.
      */
     public function enviarCorreo(Cotizacion $cotizacion): JsonResponse
     {
         $requestDto = ['cotizacion_id' => $cotizacion->id];
 
         try {
-            if (!$cotizacion->pdf_path) {
-                $this->pdfService->generarYGuardar($cotizacion);
-                $cotizacion->refresh();
-            }
+            $this->pdfService->asegurarPdfEnDisco($cotizacion);
+            $cotizacion->refresh();
 
             $this->mailService->enviar($cotizacion);
 
             $data = [
                 'cotizacion_id' => $cotizacion->id,
                 'correo' => $cotizacion->correo,
+                'pdf_path' => $cotizacion->pdf_path,
             ];
 
             return $this->agentSuccess($data, 'Correo enviado correctamente', 200, $requestDto);

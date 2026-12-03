@@ -8,6 +8,7 @@ use App\Models\Cotizaciones\CotizacionProducto;
 use App\Models\Cotizaciones\Tarifa;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Genera y previsualiza el PDF de una cotización.
@@ -201,6 +202,23 @@ class CotizacionPdfService
 
         // URL firmada para descarga web; pdf_path relativo queda en el modelo.
         return SistemaController::generarUrlDocumentoPdf($nombreArchivo);
+    }
+
+    /**
+     * Garantiza que exista el PDF en disco y pdf_path en BD.
+     *
+     * Si no hay ruta, o la ruta apunta a un archivo borrado (p. ej. redeploy
+     * en Railway con disco efímero), regenera el PDF.
+     */
+    public function asegurarPdfEnDisco(Cotizacion $cotizacion): string
+    {
+        $ruta = $cotizacion->pdf_path;
+
+        if (filled($ruta) && Storage::disk('public')->exists($ruta)) {
+            return SistemaController::generarUrlDocumentoPdf($cotizacion->numero_servicio);
+        }
+
+        return $this->generarYGuardar($cotizacion);
     }
 
     /**
