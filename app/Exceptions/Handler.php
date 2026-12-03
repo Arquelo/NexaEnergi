@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use App\Exceptions\Agentes\AgentApiErrorResponse;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
@@ -26,5 +27,18 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    /**
+     * El API de agentes responde con message/errors legibles en lugar del 404 de Laravel.
+     */
+    public function render($request, Throwable $e)
+    {
+        $agentResponse = app(AgentApiErrorResponse::class)->toResponse($request, $e);
+        if ($agentResponse !== null) {
+            return $agentResponse;
+        }
+
+        return parent::render($request, $e);
     }
 }

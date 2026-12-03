@@ -47,7 +47,7 @@
 <div class="row ne-section align-items-stretch g-3 g-xl-4">
     <div class="col-lg-5 col-xl-5 ne-section__intro">
         <div class="w-100 ne-section__intro-inner">
-            <div class="mainSection__left d-flex flex-column align-items-center align-items-lg-start justify-content-center">
+            <div class="mainSection__left d-flex flex-column align-items-center align-items-lg-start justify-content-start">
                 <div class="ne-section__eyebrow nexa-badge">
                     <i class="{{ $eyebrowIcon }}" aria-hidden="true"></i>
                     <span>{{ $eyebrow }}</span>
