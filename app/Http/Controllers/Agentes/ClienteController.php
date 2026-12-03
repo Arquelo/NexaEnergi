@@ -37,10 +37,12 @@ class ClienteController extends Controller
         $filtros = $request->query();
         $clientes = $this->clienteService->buscarParaAgente($filtros);
 
-        $data = ClienteResource::collection($clientes);
-        $this->logAgentIo(__METHOD__, $filtros, $data);
-
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            ClienteResource::collection($clientes),
+            'OK',
+            200,
+            $filtros
+        );
     }
 
     /**
@@ -48,10 +50,12 @@ class ClienteController extends Controller
      */
     public function show(Cliente $cliente): JsonResponse
     {
-        $data = new ClienteResource($cliente);
-        $this->logAgentIo(__METHOD__, ['cliente_id' => $cliente->id], $data);
-
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            new ClienteResource($cliente),
+            'OK',
+            200,
+            ['cliente_id' => $cliente->id]
+        );
     }
 
     /**
@@ -59,28 +63,23 @@ class ClienteController extends Controller
      */
     public function store(StoreClienteRequest $request): JsonResponse
     {
+        $payload = $request->validated();
+
         try {
-            $cliente = $this->clienteService->crear($request->validated());
-            $data = new ClienteResource($cliente);
-            $this->logAgentIo(__METHOD__, $request->validated(), $data);
+            $cliente = $this->clienteService->crear($payload);
 
             return $this->agentSuccess(
-                $data,
+                new ClienteResource($cliente),
                 'Cliente creado correctamente',
-                201
+                201,
+                $payload
             );
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $request->validated(), ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $request->validated(), [
-                'error' => $e->getMessage(),
-            ]);
-
-            return $this->agentError('No se pudo crear el cliente', $e->getMessage());
+            return $this->agentError('No se pudo crear el cliente', $e->getMessage(), 400, $payload);
         }
     }
 
@@ -112,33 +111,24 @@ class ClienteController extends Controller
                 );
 
                 if ($validator->fails()) {
-                    return $this->agentError('Error de validación', $validator->errors(), 422);
+                    return $this->agentError('Error de validación', $validator->errors(), 422, $payload);
                 }
             }
 
             $this->clienteService->actualizar($cliente, $datos);
-            $data = new ClienteResource($cliente->fresh());
-            $this->logAgentIo(__METHOD__, [
-                'cliente_id' => $cliente->id,
-                ...$payload,
-            ], $data);
 
             return $this->agentSuccess(
-                $data,
-                'Cliente actualizado correctamente'
+                new ClienteResource($cliente->fresh()),
+                'Cliente actualizado correctamente',
+                200,
+                ['cliente_id' => $cliente->id, ...$payload]
             );
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $payload, [
-                'error' => $e->getMessage(),
-            ]);
-
-            return $this->agentError('No se pudo actualizar el cliente', $e->getMessage());
+            return $this->agentError('No se pudo actualizar el cliente', $e->getMessage(), 400, $payload);
         }
     }
 
@@ -162,21 +152,14 @@ class ClienteController extends Controller
 
             $logPayload = ['cliente_id' => $cliente->id, ...$payload];
             $this->clienteService->eliminar($cliente);
-            $this->logAgentIo(__METHOD__, $logPayload, null);
 
-            return $this->agentSuccess(null, 'Cliente eliminado correctamente');
+            return $this->agentSuccess(null, 'Cliente eliminado correctamente', 200, $logPayload);
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $payload, [
-                'error' => $e->getMessage(),
-            ]);
-
-            return $this->agentError('No se pudo eliminar el cliente', $e->getMessage());
+            return $this->agentError('No se pudo eliminar el cliente', $e->getMessage(), 400, $payload);
         }
     }
 }

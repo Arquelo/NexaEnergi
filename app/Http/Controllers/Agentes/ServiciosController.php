@@ -29,10 +29,12 @@ class ServiciosController extends Controller
         $filtros = $request->query();
         $servicios = $this->servicioService->buscarParaAgente($filtros);
 
-        $data = ServicioResource::collection($servicios);
-        $this->logAgentIo(__METHOD__, $filtros, $data);
-
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            ServicioResource::collection($servicios),
+            'OK',
+            200,
+            $filtros
+        );
     }
 
     /**
@@ -40,9 +42,11 @@ class ServiciosController extends Controller
      */
     public function show(Servicio $servicio): JsonResponse
     {
-        $data = new ServicioResource($servicio);
-        $this->logAgentIo(__METHOD__, ['servicio_id' => $servicio->id], $data);
-
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            new ServicioResource($servicio),
+            'OK',
+            200,
+            ['servicio_id' => $servicio->id]
+        );
     }
 }

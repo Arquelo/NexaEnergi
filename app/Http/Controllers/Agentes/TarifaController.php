@@ -34,10 +34,12 @@ class TarifaController extends Controller
         $filtros = $request->query();
         $tarifas = $this->tarifaService->buscarParaAgente($filtros);
 
-        $data = TarifaResource::collection($tarifas);
-        $this->logAgentIo(__METHOD__, $filtros, $data);
-
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            TarifaResource::collection($tarifas),
+            'OK',
+            200,
+            $filtros
+        );
     }
 
     /**
@@ -46,10 +48,13 @@ class TarifaController extends Controller
     public function show(Tarifa $tarifa): JsonResponse
     {
         $tarifa->load('tipoTarifa');
-        $data = new TarifaResource($tarifa);
-        $this->logAgentIo(__METHOD__, ['tarifa_id' => $tarifa->id], $data);
 
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            new TarifaResource($tarifa),
+            'OK',
+            200,
+            ['tarifa_id' => $tarifa->id]
+        );
     }
 
     /**
@@ -77,31 +82,24 @@ class TarifaController extends Controller
                 );
 
                 if ($validator->fails()) {
-                    return $this->agentError('Error de validación', $validator->errors(), 422);
+                    return $this->agentError('Error de validación', $validator->errors(), 422, $payload);
                 }
             }
 
             $this->tarifaService->actualizar($tarifa, $datos);
-            $data = new TarifaResource($tarifa->fresh('tipoTarifa'));
-            $this->logAgentIo(__METHOD__, [
-                'tarifa_id' => $tarifa->id,
-                ...$payload,
-            ], $data);
 
             return $this->agentSuccess(
-                $data,
-                'Tarifa actualizada correctamente'
+                new TarifaResource($tarifa->fresh('tipoTarifa')),
+                'Tarifa actualizada correctamente',
+                200,
+                ['tarifa_id' => $tarifa->id, ...$payload]
             );
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
-            return $this->agentError('No se pudo actualizar la tarifa', $e->getMessage());
+            return $this->agentError('No se pudo actualizar la tarifa', $e->getMessage(), 400, $payload);
         }
     }
 }

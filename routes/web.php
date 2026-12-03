@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\SistemaController;
 use App\Http\Controllers\System\CatUsuarioController;
+use App\Http\Controllers\Agentes\AgentLogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,3 +41,8 @@ Route::get('/admin-seed-servicios', function () {
 
     return '<h3>Seeder de servicios ejecutado correctamente</h3>';
 });
+
+// TEMPORAL: ver log de herramientas del agente (storage/logs/agentes-YYYY-MM-DD.log)
+Route::get('/temp/agentes-log', [AgentLogController::class, 'show'])
+    ->middleware('auth')
+    ->name('temp.agentes-log');

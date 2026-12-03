@@ -33,10 +33,12 @@ class ProductoController extends Controller
         $filtros = $request->query();
         $productos = $this->productoService->buscarParaAgente($filtros);
 
-        $data = ProductoResource::collection($productos);
-        $this->logAgentIo(__METHOD__, $filtros, $data);
-
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            ProductoResource::collection($productos),
+            'OK',
+            200,
+            $filtros
+        );
     }
 
     /**
@@ -45,10 +47,13 @@ class ProductoController extends Controller
     public function show(Producto $producto): JsonResponse
     {
         $producto->load(['categoria.tipoProducto', 'moneda']);
-        $data = new ProductoResource($producto);
-        $this->logAgentIo(__METHOD__, ['producto_id' => $producto->id], $data);
 
-        return $this->agentSuccess($data);
+        return $this->agentSuccess(
+            new ProductoResource($producto),
+            'OK',
+            200,
+            ['producto_id' => $producto->id]
+        );
     }
 
     /**
@@ -65,24 +70,19 @@ class ProductoController extends Controller
 
             $producto = $this->productoService->crear($datos);
             $producto->load(['categoria.tipoProducto', 'moneda']);
-            $data = new ProductoResource($producto);
-            $this->logAgentIo(__METHOD__, $payload, $data);
 
             return $this->agentSuccess(
-                $data,
+                new ProductoResource($producto),
                 'Producto creado correctamente',
-                201
+                201,
+                $payload
             );
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
-            return $this->agentError('No se pudo crear el producto', $e->getMessage());
+            return $this->agentError('No se pudo crear el producto', $e->getMessage(), 400, $payload);
         }
     }
 
@@ -120,26 +120,19 @@ class ProductoController extends Controller
             }
 
             $this->productoService->actualizar($producto, $datos);
-            $data = new ProductoResource($producto->fresh(['categoria.tipoProducto', 'moneda']));
-            $this->logAgentIo(__METHOD__, [
-                'producto_id' => $producto->id,
-                ...$payload,
-            ], $data);
 
             return $this->agentSuccess(
-                $data,
-                'Producto actualizado correctamente'
+                new ProductoResource($producto->fresh(['categoria.tipoProducto', 'moneda'])),
+                'Producto actualizado correctamente',
+                200,
+                ['producto_id' => $producto->id, ...$payload]
             );
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
-            return $this->agentError('No se pudo actualizar el producto', $e->getMessage());
+            return $this->agentError('No se pudo actualizar el producto', $e->getMessage(), 400, $payload);
         }
     }
 
@@ -161,19 +154,14 @@ class ProductoController extends Controller
 
             $logPayload = ['producto_id' => $producto->id, ...$payload];
             $this->productoService->eliminar($producto);
-            $this->logAgentIo(__METHOD__, $logPayload, null);
 
-            return $this->agentSuccess(null, 'Producto eliminado correctamente');
+            return $this->agentSuccess(null, 'Producto eliminado correctamente', 200, $logPayload);
         } catch (\Throwable $e) {
-            if ($response = $this->agentExceptionResponse($e)) {
-                $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
+            if ($response = $this->agentExceptionResponse($e, $payload)) {
                 return $response;
             }
 
-            $this->logAgentIo(__METHOD__, $payload, ['error' => $e->getMessage()]);
-
-            return $this->agentError('No se pudo eliminar el producto', $e->getMessage());
+            return $this->agentError('No se pudo eliminar el producto', $e->getMessage(), 400, $payload);
         }
     }
 }
