@@ -5,6 +5,7 @@ namespace App\Services\Cotizaciones;
 use App\Mail\SistemaMail;
 use App\Models\Cotizaciones\Cotizacion;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class CotizacionMailService
@@ -15,9 +16,16 @@ class CotizacionMailService
             throw new RuntimeException('Favor de primero generar el pdf para ser enviado.');
         }
 
-        $pdfPath = public_path("storage/{$cotizacion->pdf_path}");
+        // Usar el disco public directamente (no depende de public/storage symlink).
+        if (!Storage::disk('public')->exists($cotizacion->pdf_path)) {
+            throw new RuntimeException(
+                "El PDF no existe en storage: {$cotizacion->pdf_path}"
+            );
+        }
 
-        if (!file_exists($pdfPath)) {
+        $pdfPath = Storage::disk('public')->path($cotizacion->pdf_path);
+
+        if (!is_file($pdfPath)) {
             throw new RuntimeException("El PDF no existe en: $pdfPath");
         }
 

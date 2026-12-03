@@ -250,11 +250,13 @@ class CotizacionController extends Controller
         $requestDto = ['cotizacion_id' => $cotizacion->id];
 
         try {
-            $ruta = $this->pdfService->generarYGuardar($cotizacion);
+            $urlFirmada = $this->pdfService->generarYGuardar($cotizacion);
+            $cotizacion->refresh();
+
             $data = [
                 'cotizacion_id' => $cotizacion->id,
-                'pdf_path' => $ruta,
-                'url_pdf' => asset('storage/' . $ruta),
+                'pdf_path' => $cotizacion->pdf_path,
+                'url_pdf' => $urlFirmada,
             ];
 
             return $this->agentSuccess($data, 'PDF generado correctamente', 200, $requestDto);

@@ -113,7 +113,16 @@ class Cotizacion extends Model
         $path = "{$folder}/{$id}/";
         $name = basename($rutaLocal);
         $fullPath = $path . $name;
-        Storage::disk('public')->put($fullPath, file_get_contents($rutaLocal));
+
+        if (!is_file($rutaLocal)) {
+            throw new \RuntimeException("Archivo local no encontrado: {$rutaLocal}");
+        }
+
+        $ok = Storage::disk('public')->put($fullPath, file_get_contents($rutaLocal));
+        if ($ok === false) {
+            throw new \RuntimeException("No se pudo guardar el archivo en storage: {$fullPath}");
+        }
+
         return $fullPath;
     }
 

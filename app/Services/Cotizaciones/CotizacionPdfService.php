@@ -197,7 +197,9 @@ class CotizacionPdfService
 
         $rutaPath = $cotizacion->subirArchivo($rutaPdf, 'cotizaciones');
         $cotizacion->update(['pdf_path' => $rutaPath]);
+        $cotizacion->refresh();
 
+        // URL firmada para descarga web; pdf_path relativo queda en el modelo.
         return SistemaController::generarUrlDocumentoPdf($nombreArchivo);
     }
 
