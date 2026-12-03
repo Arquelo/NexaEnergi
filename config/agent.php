@@ -55,6 +55,9 @@ return [
         'generar_pdf_cotizacion' => 'Generar PDF',
         'enviar_correo_cotizacion' => 'Enviar correo electrónico',
 
+        'iniciar_cierre_cotizacion' => 'Workflow: cerrar cotización (PDF + correo)',
+        'obtener_estado_workflow' => 'Consultar estado del workflow',
+
     ],
 
     /*

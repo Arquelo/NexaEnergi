@@ -6,16 +6,23 @@
         @endif
     </label>
 
-    <select
-        name="{{ $name }}"
-        id="{{ $attributes->get('id', $name) }}"
-        class="form-select border-input"
-        {{ $required ? 'required' : '' }}
-        {{ $attributes }}
-    >
-        @if($placeholder)
-            <option value="">{{ $placeholder }}</option>
+    <div class="nexa-field {{ $icon ? 'nexa-field--icon' : '' }}">
+        @if($icon)
+            <span class="nexa-field__icon" aria-hidden="true">
+                <i class="{{ $icon }}"></i>
+            </span>
         @endif
-        {{ $slot }}
-    </select>
+        <select
+            name="{{ $name }}"
+            id="{{ $attributes->get('id', $name) }}"
+            class="form-select border-input nexa-select {{ $icon ? 'nexa-select--icon' : '' }}"
+            {{ $required ? 'required' : '' }}
+            {{ $attributes }}
+        >
+            @if($placeholder)
+                <option value="">{{ $placeholder }}</option>
+            @endif
+            {{ $slot }}
+        </select>
+    </div>
 </div>

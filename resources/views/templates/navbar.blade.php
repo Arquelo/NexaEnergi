@@ -2,7 +2,7 @@
 
 @section('body')
     <div class="ne-app">
-        <nav class="navbar navbar-expand-lg ne-navbar">
+        <nav class="navbar navbar-expand-lg ne-navbar nexa-navbar">
             <div class="container-fluid">
                 <a href="{{ route('crear_cotizacion') }}" class="navbar-brand" title="NexaEnergi">
                     <span class="ne-navbar__logo-wrap">
@@ -55,7 +55,7 @@
                                href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fa-solid fa-list"></i> Catálogos
                             </a>
-                            <ul class="dropdown-menu">
+                            <ul class="dropdown-menu nexa-dropdown">
                                 <li>
                                     <a class="dropdown-item" href="{{ route('cot_cat_tarifas.index') }}">
                                         <i class="fa-solid fa-tags"></i> Tarifas
@@ -112,7 +112,7 @@
                                         <small>Sesión activa</small>
                                     </span>
                                 </a>
-                                <ul class="dropdown-menu dropdown-menu-end">
+                                <ul class="dropdown-menu dropdown-menu-end nexa-dropdown">
                                     <li>
                                         <a class="dropdown-item {{ request()->routeIs('agent.*') ? 'active' : '' }}"
                                            href="{{ route('agent.index') }}">
@@ -140,7 +140,8 @@
             @yield('content')
         </main>
 
-        <section class="d-none d-lg-flex align-items-center decoratorParent">
+        {{-- Decorador lateral legado: se oculta para evitar duplicar el stepper contextual del cotizador --}}
+        <section class="d-none align-items-center decoratorParent" aria-hidden="true">
             <div class="decorator d-flex flex-column justify-content-around align-items-center">
                 <div class="decorator__element__disabled"></div>
                 <div class="decorator__element__enabled"></div>
@@ -160,6 +161,3 @@
 
 @push('scripts')
 @endpush
-
-
-

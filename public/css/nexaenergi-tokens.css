@@ -1,60 +1,69 @@
 /**
  * NexaEnergi — Design tokens
- * Fuente de verdad de la identidad visual. Preferir estas variables
- * frente a colores hardcodeados en vistas o componentes.
+ * Fuente de verdad de la identidad visual (Energy Glass UI).
  */
 :root {
     /* Identidad corporativa */
-    --ne-primary: #0B1F3B;
-    --ne-secondary: #0A84FF;
-    --ne-accent: #00D4FF;
-    --ne-energy: #7ED957;
+    --ne-primary: #0F172A;
+    --ne-secondary: #0066F5;
+    --ne-accent: #00CDE5;
+    --ne-energy: #91DD26;
+    --ne-primary-dark: #004DC7;
 
-    /* Superficies oscuras */
+    /* Superficies oscuras / navegación */
     --ne-dark: #111827;
     --ne-dark-deep: #061321;
     --ne-dark-surface: #14263D;
+    --ne-nav-dark: #08182C;
+    --ne-nav-light: #102D48;
+    --ne-nav-active: #13436B;
 
     /* Superficies claras */
-    --ne-light: #F0F7FC;
+    --ne-light: #EAF4FC;
     --ne-white: #FFFFFF;
-    --ne-surface: #F8FAFC;
+    --ne-surface: #F8FCFF;
+    --ne-glass: rgba(255, 255, 255, 0.85);
+    --ne-background: #EAF4FC;
 
     /* Textos */
-    --ne-text-primary: #0B1F3B;
+    --ne-text-primary: #0F172A;
     --ne-text-secondary: #64748B;
     --ne-text-light: #E2E8F0;
-    --ne-text-muted: #94A3B8;
+    --ne-text-muted: #8492A6;
 
     /* Estados */
-    --ne-success: #7ED957;
+    --ne-success: #91DD26;
     --ne-warning: #F59E0B;
     --ne-danger: #EF4444;
-    --ne-info: #0A84FF;
+    --ne-info: #0066F5;
 
     /* Bordes */
-    --ne-border: #DCE5EF;
+    --ne-border: #CBD5E1;
+    --ne-border-light: #E2EAF2;
     --ne-border-dark: #243B53;
 
     /* Degradados */
-    --ne-gradient-primary: linear-gradient(135deg, #0A84FF 0%, #00D4FF 100%);
-    --ne-gradient-dark: linear-gradient(135deg, #061321 0%, #0B1F3B 100%);
-    --ne-gradient-corporate: linear-gradient(135deg, #0B1F3B 0%, #0A84FF 100%);
-    --ne-gradient-energy: linear-gradient(135deg, #00D4FF 0%, #7ED957 100%);
+    --ne-gradient-primary: linear-gradient(110deg, #005CF5 0%, #008CEB 50%, #00CDE5 100%);
+    --ne-gradient-dark: linear-gradient(135deg, #08182C 0%, #102D48 100%);
+    --ne-gradient-corporate: linear-gradient(135deg, #0F172A 0%, #0066F5 100%);
+    --ne-gradient-energy: linear-gradient(90deg, #0066F5, #00CDE5, #91DD26);
+    --ne-gradient-nav-line: linear-gradient(90deg, #0066F5 0%, #00CDE5 55%, #91DD26 100%);
 
     /* Sombras */
-    --ne-shadow-sm: 0 2px 8px rgba(11, 31, 59, 0.06);
-    --ne-shadow-md: 0 8px 24px rgba(11, 31, 59, 0.10);
-    --ne-shadow-glow: 0 0 20px rgba(0, 212, 255, 0.18);
+    --ne-shadow-sm: 0 2px 8px rgba(15, 50, 90, 0.06);
+    --ne-shadow-md: 0 8px 24px rgba(15, 50, 90, 0.10);
+    --ne-shadow-card: 0 12px 40px rgba(15, 50, 90, 0.08);
+    --ne-shadow-button: 0 6px 18px rgba(0, 102, 245, 0.20);
+    --ne-shadow-glow: 0 0 20px rgba(0, 205, 229, 0.18);
 
     /* Bordes redondeados */
-    --ne-radius-sm: 6px;
-    --ne-radius-md: 10px;
-    --ne-radius-lg: 16px;
-    --ne-radius-xl: 24px;
+    --ne-radius-sm: 8px;
+    --ne-radius-md: 12px;
+    --ne-radius-lg: 18px;
+    --ne-radius-xl: 26px;
 
     /* Transiciones */
-    --ne-transition: all 0.25s ease;
+    --ne-transition: all 0.2s ease;
 
     /* Tipografía */
     --ne-font-body: "Inter", "Aileron", system-ui, sans-serif;
@@ -63,13 +72,37 @@
     /* Branding paths (referencia; las vistas usan asset()) */
     --ne-brand-base: /assets/branding;
 
-    /* Aliases de compatibilidad con CSS legacy AllElectric */
+    /* ——— Aliases Energy Glass (nexa-*) ——— */
+    --nexa-primary: var(--ne-secondary);
+    --nexa-primary-dark: var(--ne-primary-dark);
+    --nexa-secondary: var(--ne-accent);
+    --nexa-energy: var(--ne-energy);
+    --nexa-nav-dark: var(--ne-nav-dark);
+    --nexa-nav-light: var(--ne-nav-light);
+    --nexa-nav-active: var(--ne-nav-active);
+    --nexa-background: var(--ne-background);
+    --nexa-surface: var(--ne-surface);
+    --nexa-glass: var(--ne-glass);
+    --nexa-text-primary: var(--ne-text-primary);
+    --nexa-text-secondary: var(--ne-text-secondary);
+    --nexa-text-muted: var(--ne-text-muted);
+    --nexa-border: var(--ne-border);
+    --nexa-border-light: var(--ne-border-light);
+    --nexa-gradient-primary: var(--ne-gradient-primary);
+    --nexa-gradient-energy: var(--ne-gradient-energy);
+    --nexa-shadow-card: var(--ne-shadow-card);
+    --nexa-shadow-button: var(--ne-shadow-button);
+    --nexa-radius-sm: var(--ne-radius-sm);
+    --nexa-radius-md: var(--ne-radius-md);
+    --nexa-radius-lg: var(--ne-radius-lg);
+    --nexa-radius-xl: var(--ne-radius-xl);
+
+    /* Aliases legacy AllElectric */
     --darkBlue: var(--ne-primary);
     --white: var(--ne-white);
     --red: var(--ne-danger);
 }
 
-/* Base tipográfica NexaEnergi (no reemplaza tipografías PDF) */
 body {
     font-family: var(--ne-font-body);
     color: var(--ne-text-primary);

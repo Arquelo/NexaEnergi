@@ -1,0 +1,8 @@
+{
+  "name": "nexaenergi-logging",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servicio auxiliar de logging (mock) para NexaEnergi",
+  "main": "server.js",
+  "dependencies": {}
+}

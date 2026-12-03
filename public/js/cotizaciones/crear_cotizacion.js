@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const tableBody = document.getElementById("tableBody");
     const precisionBar = document.getElementById("precisionBar");
     const precisionText = document.getElementById("precisionText");
+    const precisionPercent = document.getElementById("precisionPercent");
 
     let costoTarifa = 0;
 
@@ -69,8 +70,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function actualizarPrecision(llenadas, total) {
 
-        const porcentaje = (llenadas * 100) / total;
+        const porcentaje = total > 0 ? (llenadas * 100) / total : 0;
+        const porcentajeEntero = Math.round(porcentaje);
         precisionBar.style.width = porcentaje + "%";
+        if (precisionPercent) {
+            precisionPercent.textContent = porcentajeEntero + "%";
+        }
 
         if (porcentaje === 0) {
             precisionText.textContent = "Empieza a rellenar tus datos";
@@ -83,10 +88,10 @@ document.addEventListener("DOMContentLoaded", () => {
             precisionBar.style.background = "#F59E0B";
         } else if (porcentaje < 100) {
             precisionText.textContent = "¡Ya casi!";
-            precisionBar.style.background = "#0A84FF";
+            precisionBar.style.background = "linear-gradient(90deg, #005CF5, #00CDE5)";
         } else {
             precisionText.textContent = "¡Listo!";
-            precisionBar.style.background = "#7ED957";
+            precisionBar.style.background = "linear-gradient(90deg, #0066F5, #00CDE5, #91DD26)";
         }
     }
 });

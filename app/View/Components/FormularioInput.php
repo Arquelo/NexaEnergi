@@ -15,6 +15,7 @@ class FormularioInput extends Component
     public $type;
     public $col;
     public $required;
+    public $icon;
 
     public function __construct(
         $label = '',
@@ -23,7 +24,8 @@ class FormularioInput extends Component
         $placeholder = '',
         $type = 'text',
         $col = 'col-md-6',
-        $required = false
+        $required = false,
+        $icon = null
     ) {
         $this->label = $label;
         $this->name = $name;
@@ -32,6 +34,7 @@ class FormularioInput extends Component
         $this->type = $type;
         $this->col = $col;
         $this->required = $required;
+        $this->icon = $icon;
     }
 
     public function render(): View|Closure|string

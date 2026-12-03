@@ -1,0 +1,85 @@
+name: Docker vulnerability scan
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+    paths:
+      - "docker/**"
+      - "docker-compose.yml"
+      - "Dockerfile"
+      - ".github/workflows/docker-scan.yml"
+  pull_request:
+    paths:
+      - "docker/**"
+      - "docker-compose.yml"
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Create placeholder env for compose
+        run: |
+          cp .env.docker.example .env.docker
+          # APP_KEY dummy solo para build (no se usa en scan de capas OS/deps)
+          sed -i 's|APP_KEY=.*|APP_KEY=base64:dGVzdC1rZXktcGxhY2Vob2xkZXItbm90LXNlY3JldA==|' .env.docker
+          sed -i 's|MYSQL_ROOT_PASSWORD=.*|MYSQL_ROOT_PASSWORD=ci_root_pass|' .env.docker
+          sed -i 's|MYSQL_PASSWORD=.*|MYSQL_PASSWORD=ci_db_pass|' .env.docker
+
+      - name: Build own images
+        run: |
+          docker compose --env-file .env.docker build orchestrator web api-mocks logging
+
+      - name: Build tools image (contexto hermano)
+        run: |
+          if [ -d ../AgentesNode ]; then
+            docker compose --env-file .env.docker build tools
+          else
+            echo "AgentesNode no está en el checkout; se omite tools"
+          fi
+
+      - name: Install Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: nexaenergi-orchestrator:local
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Scan web
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: nexaenergi-web:local
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Scan api-mocks
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: nexaenergi-api-mocks:local
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+
+      - name: Scan logging
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: nexaenergi-logging:local
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true

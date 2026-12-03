@@ -5,15 +5,14 @@
 /public/build
 /public/hot
 /public/storage
-/docker
-docker-compose.yml
-.dockerignore
+/storage/docker-scan
 
 .env
 .env.backup
 .env.production
 .env.docker
 .env.local
+!.env.docker.example
 
 .phpunit.result.cache
 Homestead.json

@@ -19,15 +19,23 @@
                 <img
                     src="{{ asset('assets/branding/logo-nexaenergi-light.png') }}"
                     alt="NexaEnergi"
-                    width="220"
+                    width="198"
                     height="auto"
                 >
             </div>
 
             <div class="ne-login-card">
+                <div class="ne-login-badge">
+                    <span class="ne-login-badge__icon" aria-hidden="true">
+                        <i class="fa-solid fa-shield"></i>
+                        <i class="fa-solid fa-check"></i>
+                    </span>
+                    <span>Acceso seguro</span>
+                </div>
+
                 <h1 class="ne-login-card__title">Bienvenido a NexaEnergi</h1>
                 <p class="ne-login-card__subtitle">
-                    Accede a tu plataforma de energía inteligente
+                    Ingresa tus credenciales para continuar
                 </p>
 
                 @if ($errors->any())
@@ -41,56 +49,75 @@
 
                     <div class="ne-login-field">
                         <label class="ne-login-label" for="email">Usuario</label>
-                        <span class="ne-login-field__icon" aria-hidden="true">
-                            <i class="fa-solid fa-user"></i>
-                        </span>
-                        <input
-                            class="ne-login-input"
-                            autofocus
-                            name="email"
-                            id="email"
-                            type="text"
-                            value="{{ old('email') }}"
-                            placeholder="Inserta tu usuario"
-                            autocomplete="username"
-                            required
-                        >
+                        <div class="ne-login-control">
+                            <span class="ne-login-field__icon" aria-hidden="true">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input
+                                class="ne-login-input"
+                                autofocus
+                                name="email"
+                                id="email"
+                                type="text"
+                                value="{{ old('email') }}"
+                                placeholder="Inserta tu usuario"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
                     </div>
 
                     <div class="ne-login-field">
                         <label class="ne-login-label" for="password">Contraseña</label>
-                        <span class="ne-login-field__icon" aria-hidden="true">
-                            <i class="fa-solid fa-lock"></i>
-                        </span>
-                        <input
-                            class="ne-login-input"
-                            name="password"
-                            id="password"
-                            type="password"
-                            placeholder="Inserta tu contraseña"
-                            autocomplete="current-password"
-                            required
-                        >
-                        <button
-                            type="button"
-                            class="ne-login-toggle"
-                            id="neTogglePassword"
-                            aria-label="Mostrar contraseña"
-                            aria-pressed="false"
-                        >
-                            <i class="fa-solid fa-eye" id="neTogglePasswordIcon"></i>
-                        </button>
+                        <div class="ne-login-control">
+                            <span class="ne-login-field__icon" aria-hidden="true">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input
+                                class="ne-login-input ne-login-input--password"
+                                name="password"
+                                id="password"
+                                type="password"
+                                placeholder="Inserta tu contraseña"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="ne-login-toggle"
+                                id="neTogglePassword"
+                                aria-label="Mostrar contraseña"
+                                aria-pressed="false"
+                            >
+                                <i class="fa-solid fa-eye" id="neTogglePasswordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="ne-login-options">
+                        <label class="ne-login-remember" for="remember">
+                            <input
+                                type="checkbox"
+                                name="remember"
+                                id="remember"
+                                value="1"
+                                {{ old('remember') ? 'checked' : '' }}
+                            >
+                            <span>Recordarme</span>
+                        </label>
                     </div>
 
                     <button type="submit" class="ne-login-submit" id="neLoginSubmit">
                         <span class="ne-login-spinner" aria-hidden="true"></span>
-                        <span>Iniciar sesión</span>
+                        <span class="ne-login-submit__label">Iniciar sesión</span>
                         <i class="fa-solid fa-arrow-right ne-login-submit__arrow" aria-hidden="true"></i>
                     </button>
                 </form>
 
+                <div class="ne-login-divider" aria-hidden="true"></div>
+
                 <p class="ne-login-foot">
-                    <strong>NexaEnergi</strong> · Tecnología solar inteligente para un futuro sostenible
+                    <strong>NexaEnergi</strong> · Plataforma de energía inteligente
                 </p>
             </div>
         </div>
@@ -105,6 +132,7 @@
             const icon = document.getElementById('neTogglePasswordIcon');
             const form = document.getElementById('neLoginForm');
             const submit = document.getElementById('neLoginSubmit');
+            const submitLabel = submit ? submit.querySelector('.ne-login-submit__label') : null;
 
             if (toggle && input && icon) {
                 toggle.addEventListener('click', function () {
@@ -123,7 +151,11 @@
                         return;
                     }
                     submit.classList.add('is-loading');
+                    submit.disabled = true;
                     submit.setAttribute('aria-busy', 'true');
+                    if (submitLabel) {
+                        submitLabel.textContent = 'Iniciando sesión...';
+                    }
                 });
             }
         })();

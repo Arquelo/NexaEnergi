@@ -3,9 +3,23 @@
 
 @section('content')
 @component('templates.seccion_principal', [
-'titulo' => 'Cotización',
-'subtitulo' => 'Confirma tu cotización.',
+    'flujo_cotizacion' => true,
+    'eyebrow' => 'Cierre de propuesta',
+    'eyebrow_icon' => 'fa-solid fa-file-circle-check',
+    'titulo_html' => 'Revisa y confirma <span class="nexa-energy-text">tu cotización.</span>',
+    'subtitulo' => 'Valida productos, servicios y documentos antes de finalizar, descargar o enviar la propuesta al cliente.',
 ])
+<div class="nexa-glass-card ne-card p-3 p-md-4">
+<div class="nexa-form-header mb-3">
+    <div class="nexa-form-header__icon" aria-hidden="true">
+        <i class="fa-solid fa-file-circle-check"></i>
+    </div>
+    <div class="nexa-form-header__copy">
+        <h2 class="nexa-form-header__title">Propuesta final</h2>
+        <p class="nexa-form-header__subtitle">Revisa totales, servicios y documentos de la cotización.</p>
+    </div>
+    <span class="nexa-form-header__step">Paso 4 de 4</span>
+</div>
 <div class="col-md-12 mb-3 text-end">
     <a class="btn btn-primary mt-2" href="{{ route('cotizaciones.editarCotizacion', session('cotizacion_id')) }}">Editar
         Productos</a>
@@ -100,6 +114,7 @@
             </tr>
         </tbody>
     </table>
+</div>
 </div>
 @endcomponent
 @endsection

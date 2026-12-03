@@ -1,0 +1,168 @@
+# NexaEnergi — Contenerización (Proyecto 3)
+# Servicios propios:
+#   - orchestrator + web  → Orchestrator backend (Laravel)
+#   - tools               → Tools / APIs internas (Azure Functions)
+#   - api-mocks           → APIs internas simuladas
+#   - logging + db        → Servicios auxiliares
+#
+# Requisitos: multi-stage, non-root, imágenes livianas, secrets externos, scan
+#
+# Uso:
+#   copy .env.docker.example .env.docker
+#   docker compose --env-file .env.docker up --build -d
+#   .\docker\scripts\scan.ps1
+
+name: nexaenergi
+
+services:
+  # ---------------------------------------------------------------------------
+  # Orchestrator backend (Laravel PHP-FPM)
+  # ---------------------------------------------------------------------------
+  orchestrator:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: runtime
+    image: nexaenergi-orchestrator:local
+    container_name: nexaenergi_orchestrator
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+    volumes:
+      - app_storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - nexaenergi_net
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # Front HTTP del orchestrator (Nginx Alpine non-root)
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: docker/nginx/Dockerfile
+      target: runtime
+    image: nexaenergi-web:local
+    container_name: nexaenergi_web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8091}:8080"
+    depends_on:
+      - orchestrator
+    networks:
+      - nexaenergi_net
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # Tools / APIs internas (AgentesNode — Azure Functions)
+  # ---------------------------------------------------------------------------
+  tools:
+    build:
+      context: ../AgentesNode
+      dockerfile: Dockerfile
+      target: runtime
+    image: nexaenergi-tools:local
+    container_name: nexaenergi_tools
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      SISTEMA_API_URL: ${SISTEMA_API_URL:-http://web:8080}
+      SISTEMA_API_TOKEN: ${SISTEMA_API_TOKEN:-}
+      FUNCTIONS_WORKER_RUNTIME: node
+      # Requerido por Durable Functions (Azurite / Storage Account)
+      AzureWebJobsStorage: ${AZURE_WEBJOBS_STORAGE:-}
+    ports:
+      - "${TOOLS_PORT:-7071}:7071"
+    depends_on:
+      - web
+    networks:
+      - nexaenergi_net
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # APIs internas simuladas (mocks livianos)
+  # ---------------------------------------------------------------------------
+  api-mocks:
+    build:
+      context: ./docker/mocks
+      dockerfile: Dockerfile
+      target: runtime
+    image: nexaenergi-api-mocks:local
+    container_name: nexaenergi_api_mocks
+    restart: unless-stopped
+    environment:
+      PORT: 3200
+    ports:
+      - "${MOCKS_PORT:-3200}:3200"
+    networks:
+      - nexaenergi_net
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # Auxiliar: logging mock
+  # ---------------------------------------------------------------------------
+  logging:
+    build:
+      context: ./docker/logging
+      dockerfile: Dockerfile
+      target: runtime
+    image: nexaenergi-logging:local
+    container_name: nexaenergi_logging
+    restart: unless-stopped
+    environment:
+      PORT: 3100
+    ports:
+      - "${LOGGING_PORT:-3100}:3100"
+    networks:
+      - nexaenergi_net
+    security_opt:
+      - no-new-privileges:true
+
+  # ---------------------------------------------------------------------------
+  # Auxiliar: base de datos (secretos solo por env_file)
+  # ---------------------------------------------------------------------------
+  db:
+    image: mysql:8.0
+    container_name: nexaenergi_db
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env.docker}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-nexaenergi}
+      MYSQL_USER: ${MYSQL_USER:-nexaenergi}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env.docker}
+    ports:
+      - "${DB_PUBLISH_PORT:-3307}:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - nexaenergi_net
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  nexaenergi_net:
+    driver: bridge
+
+volumes:
+  dbdata:
+  app_storage:

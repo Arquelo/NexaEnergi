@@ -1,0 +1,8 @@
+{
+  "name": "nexaenergi-api-mocks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "APIs internas simuladas para demos / fallback local",
+  "main": "server.js",
+  "dependencies": {}
+}

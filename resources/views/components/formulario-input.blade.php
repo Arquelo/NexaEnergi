@@ -6,14 +6,21 @@
         @endif
     </label>
 
-    <input
-        type="{{ $type }}"
-        name="{{ $name }}"
-        id="{{ $name }}"
-        value="{{ $value }}"
-        placeholder="{{ $placeholder ? $placeholder : $label }}"
-        class="form-control border-input"
-        {{ $required ? 'required' : '' }}
-        {{ $attributes }}
-    >
+    <div class="nexa-field {{ $icon ? 'nexa-field--icon' : '' }}">
+        @if($icon)
+            <span class="nexa-field__icon" aria-hidden="true">
+                <i class="{{ $icon }}"></i>
+            </span>
+        @endif
+        <input
+            type="{{ $type }}"
+            name="{{ $name }}"
+            id="{{ $name }}"
+            value="{{ $value }}"
+            placeholder="{{ $placeholder ? $placeholder : $label }}"
+            class="form-control border-input nexa-input"
+            {{ $required ? 'required' : '' }}
+            {{ $attributes }}
+        >
+    </div>
 </div>

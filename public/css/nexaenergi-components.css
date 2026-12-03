@@ -128,6 +128,32 @@
     box-shadow: var(--ne-shadow-sm);
 }
 
+.nexa-glass-card {
+    background:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 246, 255, 0.88) 100%),
+        var(--ne-glass);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: var(--ne-radius-xl);
+    box-shadow: var(--ne-shadow-card);
+}
+
+.nexa-btn-primary {
+    background: var(--ne-gradient-primary);
+    color: var(--ne-white);
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    box-shadow: var(--ne-shadow-button);
+}
+
+.nexa-section-title {
+    font-family: var(--ne-font-display);
+    color: var(--ne-text-primary);
+    font-weight: 700;
+}
+
 /* ——— Badges ——— */
 .badge-ne-energy {
     background: var(--ne-energy);

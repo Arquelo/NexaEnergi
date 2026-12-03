@@ -15,6 +15,7 @@ class FormularioTextArea extends Component
     public $col;
     public $required;
     public $rows;
+    public $icon;
 
     public function __construct(
         $label = '',
@@ -23,7 +24,8 @@ class FormularioTextArea extends Component
         $placeholder = '',
         $col = 'col-md-6',
         $required = false,
-        $rows = 2
+        $rows = 2,
+        $icon = null
     ) {
         $this->label = $label;
         $this->name = $name;
@@ -32,6 +34,7 @@ class FormularioTextArea extends Component
         $this->col = $col;
         $this->required = $required;
         $this->rows = $rows;
+        $this->icon = $icon;
     }
 
     public function render(): View|Closure|string

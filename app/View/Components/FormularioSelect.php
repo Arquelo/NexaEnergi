@@ -14,6 +14,7 @@ class FormularioSelect extends Component
     public $placeholder;
     public $col;
     public $required;
+    public $icon;
 
     public function __construct(
         $label = '',
@@ -21,15 +22,16 @@ class FormularioSelect extends Component
         $value = '',
         $placeholder = 'Seleccione una opción...',
         $col = 'col-md-6',
-        $required = false
-    )
-    {
+        $required = false,
+        $icon = null
+    ) {
         $this->label = $label;
         $this->name = $name;
         $this->value = old($name, $value);
         $this->placeholder = $placeholder;
         $this->col = $col;
         $this->required = $required;
+        $this->icon = $icon;
     }
 
     public function render(): View|Closure|string
