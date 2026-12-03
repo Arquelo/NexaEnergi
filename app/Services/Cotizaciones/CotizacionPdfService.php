@@ -188,7 +188,11 @@ class CotizacionPdfService
         $pdf = Pdf::loadView($payload['vista'], $payload['datos']);
 
         $nombreArchivo = $cotizacion->numero_servicio;
-        $rutaPdf = storage_path("app/public/pdfs/{$nombreArchivo}.pdf");
+        $directorioPdfs = storage_path('app/public/pdfs');
+        if (!is_dir($directorioPdfs)) {
+            mkdir($directorioPdfs, 0755, true);
+        }
+        $rutaPdf = "{$directorioPdfs}/{$nombreArchivo}.pdf";
         $pdf->save($rutaPdf);
 
         $rutaPath = $cotizacion->subirArchivo($rutaPdf, 'cotizaciones');
