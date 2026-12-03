@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\SistemaController;
 use App\Http\Controllers\System\CatUsuarioController;
 use App\Http\Controllers\Agentes\AgentLogController;
+use App\Http\Controllers\Agentes\TempCotizacionMailController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,3 +47,11 @@ Route::get('/admin-seed-servicios', function () {
 Route::get('/temp/agentes-log', [AgentLogController::class, 'show'])
     ->middleware('auth')
     ->name('temp.agentes-log');
+
+// TEMPORAL: probar envío de correo de cotización por ID
+Route::middleware('auth')->group(function () {
+    Route::get('/temp/enviar-correo-cotizacion', [TempCotizacionMailController::class, 'form'])
+        ->name('temp.enviar-correo-cotizacion.form');
+    Route::post('/temp/enviar-correo-cotizacion', [TempCotizacionMailController::class, 'enviar'])
+        ->name('temp.enviar-correo-cotizacion');
+});
