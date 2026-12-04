@@ -32,7 +32,7 @@ Escala usada:
 | R08 | Carpeta `pdfs/` inexistente en contenedor | Medio | `mkdir` en generación + entrypoint | **Mitigado** |
 | R09 | Cold start Functions / Durable | Medio | Timeouts agente 120s; starter workflow espera ~45s + status | Mitigado parcialmente |
 | R10 | Reintentos de correo duplican envíos | Medio | Retry email limitado (2); documentado en Workflows | Mitigado parcialmente |
-| R11 | Secrets en repos / logs | Alto | App Settings, GitHub Secrets, `sensitive_keys`, no commit `.env` | En curso / disciplina operativa |
+| R11 | Secrets en repos / logs | Alto | App Settings, GitHub Secrets, `sensitive_keys`, no commit `.env` | Mitigado |
 | R12 | Deploy Railway sin `package-lock` (dockerignore) | Alto | Quitar lockfile de `.dockerignore` | **Mitigado** |
 | R13 | Tools individuales vs workflow (doble camino) | Bajo | Instrucciones OpenAPI: preferir workflow para cierre | Documentado |
 | R14 | Observabilidad fragmentada (3 portales) | Medio | Runbook en Observabilidad (orden Foundry → Log stream → agentes.log) | Documentado |
@@ -48,22 +48,26 @@ Escala usada:
 ## 3. Detalle de riesgos críticos
 
 ### R02 / R03 — Rate limit y tokens
+
 **Síntoma:** consultas “últimos clientes” con >60k tokens; 429 al encadenar.  
 **Causa:** listar catálogo completo y filtrar en el LLM.  
-**Mitigación:** filtros/`limit`/`buscar_*` en Laravel + reglas en OpenAPI.  
+**Mitigación:** filtros/`limit`/`buscar_`* en Laravel + reglas en OpenAPI.  
 **Evidencia:** `Estrategia_Optimizacion_NexaEnergi.md`.
 
 ### R05 — Deploy Functions
+
 **Síntoma:** upload OK, `Syncing triggers` BadRequest.  
 **Causa:** `AzureWebJobsStorage` vacío (Durable lo exige).  
 **Mitigación:** connection string de `stnexaenergitools` en App Settings.
 
 ### R06 / R07 / R08 — PDF y correo
+
 **Síntoma:** “PDF no existe” tras generar o tras redeploy.  
 **Causa:** BD con `pdf_path` pero disco limpio; o ruta vía symlink inexistente.  
 **Mitigación:** regenerar si falta archivo; Storage disk directo; crear directorios.
 
 ### R12 — CI/CD Railway
+
 **Síntoma:** `npm ci` EUSAGE.  
 **Causa:** `.dockerignore` excluía `package-lock.json` del contexto de build.  
 **Mitigación:** no ignorar lockfile ni configs Vite necesarios.
@@ -99,9 +103,9 @@ Escala usada:
 
 Ante un incidente:
 
-1. **Seguimientos Foundry** — ¿falló el agente o el turno?  
-2. **Secuencia de registro Functions** — ¿falló la tool/Durable?  
-3. **Log `agentes`** — ¿falló el backend de negocio?
+1. **Seguimientos Foundry** — ¿falló el agente o el turno?
+2. **Secuencia de registro Functions** — ¿falló la tool/Durable?
+3. **Log** `agentes` — ¿falló el backend de negocio?
 
 Ver `docs/Observabilidad_NexaEnergi.md`.
 
