@@ -19,7 +19,14 @@ class EjecucionHerramienta extends Model
      */
     public function getLabelAttribute(): string
     {
-        $nombre = (string) $this->nombre_herramienta;
+        return self::etiqueta((string) $this->nombre_herramienta);
+    }
+
+    /**
+     * Etiqueta visible de un operationId, con o sin prefijo de Azure.
+     */
+    public static function etiqueta(string $nombre): string
+    {
         $prefix = (string) config('agent.tool_prefix', 'NexaEnergi_Tools_');
 
         if (config('agent.tools.' . $nombre)) {

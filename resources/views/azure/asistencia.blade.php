@@ -6,6 +6,8 @@
 @endpush
 
 @section('content')
+    <div class="ne-agent-shell">
+    @include('azure.partials.nav')
     <div class="ne-agent" id="neAgentChat"
          data-chat-url="{{ route('agent.chat') }}"
          data-historial-url="{{ route('agent.conversaciones') }}"
@@ -74,6 +76,7 @@
                 </button>
             </form>
         </section>
+    </div>
     </div>
 @endsection
 

@@ -18,6 +18,10 @@ Route::middleware(['auth'])
     ->group(function () {
         Route::get('/', [AgentController::class, 'index'])->name('index');
 
+        Route::get('/rendimiento', [AgentController::class, 'rendimiento'])->name('rendimiento');
+
+        Route::get('/acciones', [AgentController::class, 'acciones'])->name('acciones');
+
         Route::get('/conversaciones', [AgentController::class, 'conversaciones'])
             ->name('conversaciones');
 

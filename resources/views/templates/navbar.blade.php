@@ -114,9 +114,21 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end nexa-dropdown">
                                     <li>
-                                        <a class="dropdown-item {{ request()->routeIs('agent.*') ? 'active' : '' }}"
+                                        <a class="dropdown-item {{ request()->routeIs('agent.index') ? 'active' : '' }}"
                                            href="{{ route('agent.index') }}">
                                             <i class="fa-solid fa-wand-magic-sparkles"></i> Asistencia IA
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('agent.rendimiento') ? 'active' : '' }}"
+                                           href="{{ route('agent.rendimiento') }}">
+                                            <i class="fa-solid fa-chart-column"></i> Rendimiento
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item {{ request()->routeIs('agent.acciones') ? 'active' : '' }}"
+                                           href="{{ route('agent.acciones') }}">
+                                            <i class="fa-solid fa-list-check"></i> Acciones del agente
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>

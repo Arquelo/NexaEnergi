@@ -11,25 +11,29 @@ NexaEnergi combina:
 - una **aplicación Laravel** (cotizador + chat del vendedor),
 - un **agente en Azure AI Foundry** con tool-calling,
 - **Azure Functions** como tools serverless (OpenAPI),
-- y el **API de negocio** del mismo Sistema.
+- un **Workflow Orchestrator** (Durable Functions) para el cierre multi-paso de cotización,
+- el **API de negocio** del mismo Sistema,
+- y **Logging + Monitoring** en tres capas (Foundry, Functions, Laravel).
 
 El flujo lógico es:
 
-**Usuario → Orquestador → LLM (Reason) → Tool(s) → Backend → Observe → LLM → Usuario**
+**Usuario → Orquestador → LLM (Reason) → Tool(s) / Workflow → Backend → Observe → LLM → Usuario**  
+*(en paralelo: Logging + Monitoring captura trazas en Foundry, Functions y Laravel)*
 
 ---
 
 ## 2. Diagrama por dominios
 
-![Arquitectura NexaEnergi — capas y flujo ReAct](assets/arquitectura_nexaenergi.png)
+![Arquitectura NexaEnergi — capas, ReAct, Workflows y Observabilidad](assets/arquitectura_nexaenergi.png)
 
-El diagrama organiza la solución en **cinco dominios** visibles:
+El diagrama organiza la solución en **seis dominios** visibles:
 
 1. Capa de interacción  
 2. Capa de aplicación  
 3. Capa de inteligencia  
-4. Capa de herramientas y backend  
+4. Capa de herramientas, workflow y backend  
 5. Gobernanza  
+6. Observabilidad (Logging + Monitoring)
 
 ---
 
@@ -58,21 +62,33 @@ La memoria local permite historial, métricas (tokens, latencia, estado) y traza
 | Componente | Tecnología | Responsabilidad |
 |------------|------------|-----------------|
 | Agente | Azure AI Foundry + modelo mini (GPT-4.1-mini) | Cerebro del sistema agentic |
-| Reason | Decisión interna del agente | ¿Necesita herramienta? |
+| Reason | Decisión interna del agente | ¿Necesita herramienta o workflow? |
 | Respuesta en texto | Camino “No” | Contesta al chat sin tool |
-| Act — Tool Call JSON | Camino “Sí” | Invoca tools OpenAPI |
+| Act — Tool Call JSON | Camino “Sí” | Invoca tools OpenAPI o inicia un workflow |
 
-Aquí vive el patrón **ReAct**: Reason decide; Act dispara la tool.
+Aquí vive el patrón **ReAct**: Reason decide; Act dispara la tool o el orquestador durable.
 
-### 3.4 Capa de herramientas y backend
+### 3.4 Capa de herramientas, workflow y backend
 
 | Componente | Tecnología | Responsabilidad |
 |------------|------------|-----------------|
-| Azure Functions — OpenAPI Tools | Node (`AgentesNode`) | Proxy serverless de cada `operationId` |
-| API Laravel — Sistema NexaEnergi | Routes `api/v1/agent` | CRUD/consultas de clientes, productos, tarifas, servicios, cotizaciones |
+| Azure Functions — OpenAPI Tools | Node (`AgentesNode`) | Proxy serverless de cada `operationId` (CRUD/consultas) |
+| Workflow Orchestrator | Azure Durable Functions | Orquesta el cierre de cotización en pasos: finalizar → generar PDF → enviar correo |
+| API Laravel — Sistema NexaEnergi | Routes `api/v1/agent` | CRUD/consultas de clientes, productos, tarifas, servicios, cotizaciones; PDF y mail |
 | Observe | Resultado / datos / errores | Devuelve el sobre `{ success, message, data\|errors }` al agente |
 
-El agente **no** escribe en BD directamente: siempre pasa por Functions → API.
+El agente **no** escribe en BD directamente: siempre pasa por Functions (tool o workflow) → API.
+
+**Workflow Orchestrator (cierre de cotización)**
+
+| Aspecto | Detalle |
+|---------|---------|
+| Entrada tipica | Tool de inicio / status del workflow de cierre (`closeQuote`) |
+| Actividades | Finalizar cotización → asegurar PDF en disco → enviar correo |
+| Por que Durable | El cierre es multi-paso, con I/O (PDF/mail) y necesita estado/reintentos sin bloquear el chat |
+| Salida a Observe | Estado del orchestration + resultado de cada actividad |
+
+Detalle operativo: `Workflows_NexaEnergi.md`.
 
 ### 3.5 Gobernanza
 
@@ -81,7 +97,19 @@ El agente **no** escribe en BD directamente: siempre pasa por Functions → API.
 | Guardrails — validaciones y control | Supervisa la capa de inteligencia y valida el uso de herramientas/backend |
 
 - **Supervisión** → capa de inteligencia (políticas del agente, no romper system prompt, confirmaciones en delete).  
-- **Validación** → capa de tools/backend (contratos, errores tipados, criterios `buscar_*` unívocos).
+- **Validación** → capa de tools/workflow/backend (contratos, errores tipados, criterios `buscar_*` unívocos).
+
+### 3.6 Observabilidad — Logging + Monitoring
+
+| Fuente | Qué se observa | Dónde |
+|--------|----------------|-------|
+| Azure AI Foundry | Threads, tool calls, tokens, latencia del agente | Portal Foundry → **Seguimientos** |
+| Azure Functions | Invocaciones HTTP, orquestaciones Durable, fallos de activity | **Log stream** / Application Insights |
+| Laravel (Sistema) | Canal de agentes, correos, PDF, envelope API | `storage/logs/agentes.log` (+ rutas temp de diagnóstico) |
+
+Logging + Monitoring **no** altera el flujo ReAct: es un plano transversal que alimenta operación, pruebas y post-mortem.
+
+Detalle operativo: `Observabilidad_NexaEnergi.md`.
 
 ---
 
@@ -91,11 +119,13 @@ El agente **no** escribe en BD directamente: siempre pasa por Functions → API.
 2. El **Orquestador** recupera/crea memoria (`conversation_id`) y llama a Foundry.  
 3. El **Agente** razona:
    - si no necesita tool → responde texto;
-   - si necesita tool → emite **Tool Call JSON**.  
-4. **Azure Functions** ejecuta la tool y llama al **API Laravel**.  
+   - si necesita tool CRUD → emite **Tool Call JSON** hacia Azure Functions;
+   - si necesita cierre multi-paso → inicia el **Workflow Orchestrator** (Durable).  
+4. **Functions** (tool o workflow) llama al **API Laravel**.  
 5. El resultado entra a **Observe** y regresa al agente.  
 6. El agente cierra con texto natural hacia el chat.  
-7. **Guardrails** supervisan/validan a lo largo del ciclo.
+7. **Guardrails** supervisan/validan a lo largo del ciclo.  
+8. **Logging + Monitoring** registra en Foundry, Log stream y `agentes.log` en paralelo.
 
 ---
 
@@ -107,8 +137,10 @@ El agente **no** escribe en BD directamente: siempre pasa por Functions → API.
 | Aplicación | `app/Services/Azure/*`, `app/Http/Controllers/Azure/AgentController.php`, modelos de conversación/mensaje/ejecución |
 | Inteligencia | Agente en Azure AI Foundry + deployment del modelo |
 | Tools | `AgentesNode/src/functions/*.js`, `AgentesNode/instruction.json` |
-| Backend negocio | `routes/api.php` (`v1/agent`), controllers `App\Http\Controllers\Agentes\*` |
+| Workflow | Durable starters/orchestrators/activities (`workflow*`), `host.json` (`durableTask`) |
+| Backend negocio | `routes/api.php` (`v1/agent`), controllers `App\Http\Controllers\Agentes\*`, PDF/mail services |
 | Gobernanza | Reglas en OpenAPI, validaciones FormRequest, políticas de no reintento / confirmación |
+| Observabilidad | Foundry Seguimientos, Function Log stream / App Insights, canal Laravel `agentes` |
 
 ---
 
@@ -119,9 +151,11 @@ El agente **no** escribe en BD directamente: siempre pasa por Functions → API.
 | Chat → Orquestador | HTTP autenticado: mensaje + `conversation_id` |
 | Orquestador → Foundry | API del agente (OAuth2 Entra ID) |
 | Foundry → Functions | Tool call según OpenAPI (`operationId`, params/body) |
-| Functions → API Laravel | REST JSON `v1/agent/...` |
+| Foundry → Workflow Orchestrator | Start / status del cierre durable (`closeQuote`) |
+| Functions / Workflow → API Laravel | REST JSON `v1/agent/...` (incluye PDF y correo) |
 | API → Functions → Foundry | Envelope `success`, `message`, `data\|errors` |
 | Foundry → Chat | Texto natural (+ metadatos de tools para UI/auditoría) |
+| Capas → Logging + Monitoring | Trazas Foundry, logs Functions, canal `agentes.log` |
 
 ---
 
@@ -131,10 +165,12 @@ El agente **no** escribe en BD directamente: siempre pasa por Functions → API.
 |----------|--------|
 | Tools como Azure Functions | Cumple el requisito serverless; desacopla el agente del monolito |
 | OpenAPI como contrato único | El LLM y Functions comparten el mismo schema (`instruction.json`) |
+| Workflow Orchestrator (Durable) | El cierre finalizar→PDF→correo es multi-paso y necesita estado/reintentos |
 | API agent dedicada en Laravel | Filtros, `limit`, `buscar_*` y respuestas tipadas para el agente |
 | Memoria dual (Azure + BD local) | Continuidad de hilo + observabilidad propia |
 | Un solo agente (no multi-agent) | Dominio acotado (cotización solar); menor complejidad operativa |
 | Guardrails transversales | Seguridad/control sin mezclar reglas de negocio en la UI |
+| Logging + Monitoring en 3 capas | Cobertura del agente, del runtime serverless y del backend Laravel |
 
 ---
 
@@ -146,11 +182,12 @@ La arquitectura agentic se apoya en el Sistema NexaEnergi ya existente (catálog
 |-------|-------------|
 | UI clásica | Inicio → Paneles → Inversores → Cotización → PDF/correo |
 | Agente | Mismas operaciones vía tools (`crear_cotizacion`, `registrar_panel_*`, etc.) |
+| Agente (cierre) | Workflow Durable: finalizar cotización → PDF → correo |
 
 ---
 
 ## 9. Conclusión
 
-La arquitectura de NexaEnergi separa claramente **interacción**, **orquestación/memoria**, **inteligencia ReAct**, **tools serverless + API** y **gobernanza**, permitiendo que el vendedor opere el cotizador en lenguaje natural con trazabilidad y control.
+La arquitectura de NexaEnergi separa **interacción**, **orquestación/memoria**, **inteligencia ReAct**, **tools + Workflow Orchestrator + API**, **gobernanza** y **Logging + Monitoring**, permitiendo que el vendedor opere el cotizador en lenguaje natural con trazabilidad y control de punta a punta.
 
-Documentos relacionados: `Modelo_NexaEnergi.md`, `Patron_Agentic_NexaEnergi.md`, `Tools_NexaEnergi.md`, `Estrategia_Optimizacion_NexaEnergi.md`.
+Documentos relacionados: `Modelo_NexaEnergi.md`, `Patron_Agentic_NexaEnergi.md`, `Tools_NexaEnergi.md`, `Workflows_NexaEnergi.md`, `Observabilidad_NexaEnergi.md`, `Estrategia_Optimizacion_NexaEnergi.md`.

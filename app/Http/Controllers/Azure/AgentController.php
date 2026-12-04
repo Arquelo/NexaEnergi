@@ -7,6 +7,8 @@ use App\Http\Requests\Azure\ChatAgentRequest;
 use App\Http\Resources\Azure\AgentChatResource;
 use App\Http\Resources\Azure\ConversacionResource;
 use App\Http\Resources\Azure\MensajeResource;
+use App\Services\Azure\AgentAccionesService;
+use App\Services\Azure\AgentRendimientoService;
 use App\Services\Azure\AzureAgentService;
 use App\Services\Azure\ConversacionService;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +30,9 @@ class AgentController extends Controller
      */
     public function __construct(
         protected AzureAgentService $azureAgentService,
-        protected ConversacionService $conversacionService
+        protected ConversacionService $conversacionService,
+        protected AgentRendimientoService $rendimientoService,
+        protected AgentAccionesService $accionesService
     ) {}
 
     /**
@@ -39,6 +43,28 @@ class AgentController extends Controller
     public function index(): View
     {
         return view('azure.asistencia');
+    }
+
+    /**
+     * Reporte de conversaciones, herramientas, tokens y costo estimado.
+     */
+    public function rendimiento(): View
+    {
+        $reporte = $this->rendimientoService->paraUsuario((int) Auth::id());
+
+        return view('azure.rendimiento', [
+            'reporte' => $reporte,
+        ]);
+    }
+
+    /**
+     * Catálogo de lo que el agente puede y no puede hacer, según instruction.json.
+     */
+    public function acciones(): View
+    {
+        return view('azure.acciones', [
+            'catalogo' => $this->accionesService->catalogo(),
+        ]);
     }
 
     /**

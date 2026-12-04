@@ -1,6 +1,6 @@
 # Contenerización con Docker — NexaEnergi
 
-Documento del entregable **Contenerización con Docker** (Proyecto 3 — paso 4).
+Documento del entregable **Contenerización con Docker**.
 
 ---
 
@@ -221,9 +221,3 @@ docker compose --env-file .env.docker up -d
 | Build secuencial en Windows | Evita saturar Docker Desktop al compilar PHP + instalar Functions en paralelo |
 
 ---
-
-## 8. Conclusión
-
-NexaEnergi cumple el entregable de **Contenerización con Docker**: servicios propios del orchestrator, APIs internas (tools + simuladas) y auxiliares (logging, MySQL) corren en contenedores con **multi-stage**, **non-root**, **imágenes livianas**, **secrets externos** y **vulnerability scanning**.
-
-Documentos relacionados: `Arquitectura_NexaEnergi.md`, `Tools_NexaEnergi.md`, `Proyecto3_Agentes_Serverless_Tools.md`.
