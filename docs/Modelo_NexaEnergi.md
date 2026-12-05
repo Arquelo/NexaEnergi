@@ -29,21 +29,60 @@ El LLM debe:
 
 ---
 
-## 3. Justificación
+## 3. Parámetros configurados en el agente
 
-### 3.1 Capacidad de razonamiento
+Configuración aplicada en el **Playground / agente de Azure AI Foundry** (implementación *Estándar global*):
+
+| Parámetro | Valor | Rol |
+|-----------|-------|-----|
+| **chatHistory** | `10` | Cantidad de turnos de historial que el agente retiene en contexto |
+| **max_completion_tokens** | `13107` | Tope de tokens de salida por respuesta |
+| **temperature** | `1` | Aleatoriedad de la generación (1 = exploración media) |
+| **top_p** (*P superior*) | `1` | Muestreo nucleus; 1 = sin recorte adicional sobre la distribución |
+
+Estos valores se definen en la UI del agente (panel **Parámetros**), no en el código de `AgentesNode` ni en el orquestador Laravel.
+
+---
+
+## 4. System prompt (instrucciones del agente)
+
+Texto de instrucciones configurado en el agente **NexaBot**:
+
+```text
+Eres un agente inteligente llamado NexaBot de NexaEnergi especializado en ejecutar herramientas externas.
+
+Tu objetivo es interpretar las solicitudes del usuario y utilizar las herramientas disponibles cuando sea necesario.
+
+Reglas de funcionamiento:
+
+- Cuando el usuario solicite ejecutar una prueba de saludo, utiliza la herramienta saludar_usuario.
+- Extrae el nombre proporcionado por el usuario y envíalo como argumento a la herramienta.
+- Si el nombre no fue proporcionado, solicítalo antes de ejecutar la herramienta.
+- No inventes resultados de herramientas.
+- No afirmes que una herramienta fue ejecutada si no recibiste su respuesta.
+- Si ocurre un error, informa al usuario.
+- Responde en español y muestra el resultado real de la herramienta.
+```
+
+El contrato OpenAPI de tools (`AgentesNode/instruction.json`) complementa este prompt: el modelo usa el schema para elegir `operationId` y argumentos; el system prompt fija identidad, idioma y reglas de honestidad ante tools.
+
+---
+
+## 5. Justificación
+
+### 5.1 Capacidad de razonamiento
 
 - Suficiente para decidir tool vs respuesta directa.
 - Capaz de reunir campos antes de create/update y desambiguar cuando el API devuelve varios matches.
 - Adecuado para el dominio NexaEnergi (catálogos + cotización multi-paso) sin requerir un modelo “full” en cada turno.
 
-### 3.2 Soporte de tool-calling
+### 5.2 Soporte de tool-calling
 
 - Compatible con el contrato OpenAPI de tools (`AgentesNode/instruction.json`).
 - Azure AI Foundry orquesta las llamadas a Azure Functions a partir del schema.
 - El orquestador Laravel solo envía el mensaje del usuario y normaliza la respuesta; el modelo decide los `operationId`.
 
-### 3.3 Velocidad y costo
+### 5.3 Velocidad y costo
 
 Precios de referencia (USD, Global Standard Azure OpenAI) por **1K tokens**:
 
@@ -59,7 +98,7 @@ Se eligió GPT-4.1-mini porque:
 2. Ofrece mejor margen de calidad que un mini “puro” más agresivo cuando hay tool chains.
 3. Combinado con la optimización de instrucciones y filtros en backend, el costo por turno típico queda en fracciones de centavo (ver `Estrategia_Optimizacion_NexaEnergi.md`).
 
-### 3.4 Latencia esperada
+### 5.4 Latencia esperada
 
 | Tipo de turno | Orden de magnitud observado |
 |---------------|-----------------------------|
@@ -67,7 +106,7 @@ Se eligió GPT-4.1-mini porque:
 | 1 tool call ligera (filtros + limit) | ~3–6 s |
 | 2 tool calls encadenadas (buscar + cotizaciones) | ~4–6 s por respuesta |
 
-### 3.5 Riesgos y restricciones
+### 5.5 Riesgos y restricciones
 
 | Riesgo | Mitigación |
 |--------|------------|
@@ -79,9 +118,9 @@ Se eligió GPT-4.1-mini porque:
 
 ---
 
-## 4. Alternativas evaluadas
+## 6. Alternativas evaluadas
 
-### 4.1 LLMs gestionados
+### 6.1 LLMs gestionados
 
 | Opción | Pros | Contras | Decisión |
 |--------|------|---------|----------|
@@ -90,7 +129,7 @@ Se eligió GPT-4.1-mini porque:
 | GPT-4o-mini | Muy barato | Menor margen en cadenas largas | Alternativa viable; no es el deployment actual |
 | AWS Bedrock / Vertex | Ecosistema multi-cloud | Fuera del stack Azure ya adoptado | Descartado por alineación infra |
 
-### 4.2 Open-source self-hosted (Llama 3, Mistral, Qwen, Gemma)
+### 6.2 Open-source self-hosted (Llama 3, Mistral, Qwen, Gemma)
 
 | Pros | Contras | Decisión |
 |------|---------|----------|
@@ -100,7 +139,7 @@ El proyecto prioriza **time-to-value**, integración con Azure Functions/Foundry
 
 ---
 
-## 5. Requerimientos de infraestructura asociados al modelo
+## 7. Requerimientos de infraestructura asociados al modelo
 
 | Componente | Requisito |
 |------------|-----------|
@@ -113,14 +152,14 @@ El proyecto prioriza **time-to-value**, integración con Azure Functions/Foundry
 
 ---
 
-## 6. Relación con *small-first* (propuesta)
+## 8. Relación con *small-first* (propuesta)
 
 Hoy hay **un solo deployment** (GPT-4.1-mini).  
 La propuesta *small-first* (documentada en la estrategia de optimización) contempla enrutar tareas simples al mini y escalar a un modelo mayor solo cuando falle o la tarea sea multi-step compleja. **No está implementada** en el runtime actual.
 
 ---
 
-## 7. Conclusión
+## 9. Conclusión
 
 Se selecciona **GPT-4.1-mini en Azure AI Foundry** por el balance entre:
 
